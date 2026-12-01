@@ -9,7 +9,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 
 BASE = "https://agama.buddhason.org"
-SID = next((a for a in sys.argv[1:] if a.upper().startswith("MA")), "MA100").upper()
+SID = next((a for a in sys.argv[1:] if not a.startswith("-")), "MA100").upper()
 ROOT = Path(__file__).parent
 CACHE, OUT = ROOT / "cache", ROOT / "output"
 CACHE.mkdir(exist_ok=True); OUT.mkdir(exist_ok=True)
@@ -18,7 +18,15 @@ CACHE.mkdir(exist_ok=True); OUT.mkdir(exist_ok=True)
 def fetch(url, name):
     p = CACHE / name
     if not p.exists():
-        subprocess.run(["curl", "-fsS", "-o", str(p), url], check=True)
+        r = subprocess.run(["curl", "-fsS", "-A", "ma-a4-print/0.1 (personal print layout)", "-o", str(p), url],
+                           capture_output=True, text=True)
+        if r.returncode:
+            p.unlink(missing_ok=True)
+            sys.exit(f"抓取失敗：{url}\n{r.stderr.strip()}\n(站方偶爾回 HTTP 500；請稍後再試或換經號)")
+        if "One moment, please" in p.read_text(encoding="utf-8", errors="replace")[:2000]:
+            p.unlink(missing_ok=True)
+            sys.exit(f"站方回應了機器人驗證頁而非經文：{url}\n"
+                     "請降低抓取頻率、稍後再試。本工具不繞過驗證；已快取的頁面不會重複抓取(cache/)。")
     return p.read_text(encoding="utf-8-sig", errors="replace")
 
 
@@ -105,27 +113,17 @@ for st in sutras:
             used_comp.add(4); done = True
 rest = [k for k in sorted(comp) if k not in used_comp]
 
-# 段落對照表：(MA段範圍, MN段範圍, MA旁註, MN旁註)；範圍為含頭含尾的段落索引(0起算)
-# 依內容人工對應。兩經順序並非全然一致，不一致處以交叉指引標示，不重排南傳順序。
-ALIGN = {"MA100": [
-    ((0, 2), (0, 2), "", ""),
-    ((3, 3), (3, 3), "", ""),
-    ((4, 5), (4, 4), "", ""),
-    ((6, 8), (5, 7), "（北傳此處為請法，南傳無）", "（此段北傳對應在後：見第 12 列）"),
-    ((9, 9), (8, 8), "", ""),
-    ((10, 10), (9, 11), "", ""),
-    ((11, 12), (12, 12), "", ""),
-    ((13, 13), (13, 13), "", ""),
-    ((14, 14), (14, 14), "", ""),
-    ((15, 15), (15, 15), "", ""),
-    ((16, 17), (16, 16), "", ""),
-    ((18, 18), None, "", "（南傳此義見前：第 4 列）"),
-    ((19, 19), (17, 17), "", ""),
-    ((20, 20), (18, 18), "", ""),
-    ((21, 21), (19, 25), "", ""),
-    ((22, 22), (26, 26), "", ""),
-    ((23, 23), (27, 28), "", ""),
-]}
+def load_align(sid):
+    p = ROOT / "alignments" / f"{sid}.json"
+    if not p.exists():
+        return None
+    import json
+    rows = json.loads(p.read_text(encoding="utf-8"))["rows"]
+    return [(tuple(r["ma"]) if r["ma"] else None, tuple(r["mn"]) if r["mn"] else None,
+             r.get("ma_note", ""), r.get("mn_note", "")) for r in rows]
+
+
+ALIGN_ROWS = load_align(SID)
 
 
 def cell(s, rng, note):
@@ -172,6 +170,16 @@ def parallel_html(ma, mn, rows):
     return "\n".join(h)
 
 
+if "--list" in sys.argv:
+    # 輔助人工對照：列出每部經的段落索引
+    for st in sutras:
+        print(f"== [{st['cls']}] {st['title']}  ({len(st['paras'])} 段)")
+        for i, (_, p) in enumerate(st["paras"]):
+            t = re.sub(r"<[^>]+>", "", re.sub(r'<span class="fn".*?</span>', "", p, flags=re.S))
+            print(f"{i:3d} {len(t):4d}字  {t[:36]}")
+    sys.exit(0)
+
+
 def sutra_html(s):
     h = [f'<section class="sutra {s["cls"]}">',
          f'<h2>{s["title"]}</h2><p class="sub">{s["sub"]}</p>']
@@ -181,14 +189,14 @@ def sutra_html(s):
     return "\n".join(h)
 
 
-body = [f'<header class="cover"><h1>{page_title}　<small>南北傳逐段對讀</small></h1>'
+body = [f'<header class="cover"><h1>{page_title}　<small>{"南北傳逐段對讀" if (len(sutras) > 1 and ALIGN_ROWS) else "依序排版（此經尚無逐段對照表）"}</small></h1>'
         f'<p>{" ／ ".join(heads)}　｜　關涉主題：{subject.replace("關涉主題：", "")}</p>'
-        f'<p class="src">來源：莊春江工作室 {BASE}/MA/{SID}.htm　‧　版式重排僅供個人閱讀列印　‧　左右對應為人工依內容分組，非逐字對齊</p></header>']
+        f'<p class="src">來源：莊春江工作室 {BASE}/MA/{SID}.htm　‧　版式重排僅供個人閱讀列印{"　‧　左右對應為人工依內容分組，非逐字對齊" if ALIGN_ROWS else ""}</p></header>']
 ma = next(x for x in sutras if x["cls"] == "agama" and "中阿含" in x["title"])
 mn = next((x for x in sutras if x["cls"] == "nikaya"), None)
 ea = [x for x in sutras if x is not ma and x["cls"] == "agama"]
-if mn and SID in ALIGN:
-    body.append(parallel_html(ma, mn, ALIGN[SID]))
+if mn and ALIGN_ROWS:
+    body.append(parallel_html(ma, mn, ALIGN_ROWS))
     for x in ea:
         body.append(sutra_html(x))
 else:

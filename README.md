@@ -16,7 +16,7 @@
 
 - 左右對應是**人工依內容判斷**，不是逐字對齊。MA 段落切得較碎、MN 較長，所以一列可能是 1 對 3。
 - **兩經順序不同處不重排南傳**：MA「欲無樂…我知如真」一段（第 12 列）對應南傳較前面的 MN 5–7（第 4 列）；表中以「見第 N 列」交叉指引標示。對照表每列左側有列號 1–17，僅供本文件內定位，非原典編號。
-- 此對應表只針對 MA100。其他經執行 `build.py` 會退回單欄依序排版（`ALIGN` 沒有對應資料）。
+- 目前只有 MA100 有對照表（`alignments/MA100.json`）；其他經退回單欄依序排版。
 - 註釋含大量菩提比丘、智髻比丘英譯對照，頁尾註因此偏多，可略讀。
 - **註釋是「每列之後」，不是真正的頁尾註。** WeasyPrint 對表格儲存格內的頁尾註處理不良，會讓整列被推到下一頁而留出大片空白，所以改成列後註。代價是跨頁的長列，註釋會在該列結束處（可能是下一頁）才出現。
 - 字級可調：改 `print.css` 的 `html { font-size }`（正文）與 `.fn { font-size }`（註釋）後重新產生，頁數會隨之增減。
@@ -30,12 +30,26 @@
 ## 重新產生
 
 ```bash
-pip install beautifulsoup4 lxml weasyprint
+pip install -r requirements.txt
 python3 build.py MA100          # 只產生 output/MA100_A4.html（可用瀏覽器列印）
 python3 build.py MA100 --pdf    # 另產 PDF（需 pip install weasyprint>=62 與 Noto Sans CJK TC 字型）
 ```
 
 其他經（如 `MA101`）理論上可用 `python3 build.py MA101`，但未逐一測試；版面結構若與 MA100 不同可能需微調。
+
+
+## 新增其他經的對照表
+
+```bash
+python3 build.py MA101 --list      # 列出兩部經的段落索引
+cp alignments/MA100.json alignments/MA101.json   # 參照格式，改成該經的分組
+python3 build.py MA101 --pdf
+```
+
+沒有 `alignments/<經號>.json` 的經會依序單欄排版（封面會標明「此經尚無逐段對照表」）。
+設計決策、試錯紀錄與現成輪子調查見 [docs/WORKFLOW.md](docs/WORKFLOW.md)。
+
+**站方限制：** 站方偶爾回 HTTP 500 或機器人驗證頁，工具會中止並不快取壞頁，不會繞過驗證。
 
 ## 版權
 
