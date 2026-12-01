@@ -4,7 +4,22 @@
 
 **成品：** [`output/MA100_A4.pdf`](output/MA100_A4.pdf)（14 頁 = 雙面 7 張）
 
-## 版型
+## 兩個排版後端
+
+| | `--tex`（LaTeX paracol，**推薦**） | `--pdf`（WeasyPrint） |
+|---|---|---|
+| 註釋位置 | **真正的頁尾註**，在各自那一欄的頁底 | 每列對照後的灰底註釋區 |
+| 頁數 | 13 | 14 |
+| 中文字型 | Noto Serif CJK（明體，適合長篇閱讀） | Noto Sans CJK（黑體） |
+| 依賴 | xelatex + paracol + xeCJK（約數百 MB） | `pip install weasyprint` |
+| 輸出 | `output/MA100_A4_tex.pdf` | `output/MA100_A4.pdf` |
+
+```bash
+python3 build.py MA100 --tex   # 需: apt install texlive-xetex texlive-latex-extra texlive-lang-chinese texlive-lang-cjk fonts-noto-cjk
+python3 build.py MA100 --pdf   # 需: pip install -r requirements.txt
+```
+
+## 版型（WeasyPrint 版細節）
 
 - **左北傳（中阿含100）／右南傳（中部14）逐段對讀**，依內容人工分成 17 列；表頭每頁重複。
 - **註釋緊跟在各列對照之後**（小字雙欄），不用翻到經末。同一列左右引用相同名相註時只印一次。註號為全文連續編號。

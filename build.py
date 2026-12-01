@@ -221,6 +221,23 @@ html = f'<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>
 (OUT / f"{SID}_A4.html").write_text(html, encoding="utf-8")
 print("wrote", OUT / f"{SID}_A4.html")
 
+if "--tex" in sys.argv:
+    # 另一後端：LaTeX paracol（真正的頁尾註 + 平行欄）。需 xelatex、paracol、xeCJK
+    import texout
+    cp = lambda st, rng: [p for _, p in st["paras"][rng[0]:rng[1] + 1]] if rng else []
+    pl = [BeautifulSoup(l, "lxml").get_text().replace("\u3000", " ").strip() for l in split_lines(pali)[1:]] if pali else []
+    tex = texout.render(ma, mn, ALIGN_ROWS, ea, [t for t in pl if t],
+                        dict(title=page_title, sub="南北傳逐段對讀", footer=page_title,
+                             head=" ／ ".join(heads) + "　｜　關涉主題：" + subject.replace("關涉主題：", "")),
+                        cp, dedupe)
+    (OUT / f"{SID}_A4_tex.tex").write_text(tex, encoding="utf-8")
+    for _ in range(2):
+        r = subprocess.run(["xelatex", "-interaction=nonstopmode", "-halt-on-error", f"{SID}_A4_tex.tex"],
+                           cwd=OUT, capture_output=True, text=True)
+    print("wrote", OUT / f"{SID}_A4_tex.pdf" if r.returncode == 0 else "xelatex 失敗，見 output/*.log")
+    if r.returncode:
+        print(r.stdout[-1500:])
+
 if "--pdf" in sys.argv:
     from weasyprint import HTML
     HTML(str(OUT / f"{SID}_A4.html")).write_pdf(str(OUT / f"{SID}_A4.pdf"))

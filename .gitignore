@@ -1,2 +1,5 @@
 cache/
 __pycache__/
+output/*.aux
+output/*.log
+output/*.out
