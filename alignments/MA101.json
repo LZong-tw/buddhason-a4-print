@@ -1,6 +1,6 @@
 {
  "sutra": "MA101",
- "note": "人工依內容分組：兩經皆為「五相」結構，逐相對應。ma/mn 為段落索引(0起算，含頭含尾)。",
+ "note": "人工依內容分組：兩經皆為「五相」結構，逐相對應。ma/mn 為段落索引(0起算，含頭含尾)。 ma_note/mn_note 為顯示在該列的備註；ma_note_by/mn_note_by 標明來源：text=經文原有（程式會驗證該字串確實出現在該列經文中，找不到即降級並警告）、editor=編者判斷（預設）。",
  "rows": [
   {
    "ma": [
@@ -36,7 +36,8 @@
     6
    ],
    "ma_note": "第一相",
-   "mn_note": ""
+   "mn_note": "",
+   "ma_note_by": "text"
   },
   {
    "ma": [
@@ -48,7 +49,8 @@
     7
    ],
    "ma_note": "第二相",
-   "mn_note": ""
+   "mn_note": "",
+   "ma_note_by": "text"
   },
   {
    "ma": [
@@ -60,7 +62,8 @@
     8
    ],
    "ma_note": "第三相",
-   "mn_note": ""
+   "mn_note": "",
+   "ma_note_by": "text"
   },
   {
    "ma": [
@@ -72,7 +75,8 @@
     9
    ],
    "ma_note": "第四相",
-   "mn_note": ""
+   "mn_note": "",
+   "ma_note_by": "text"
   },
   {
    "ma": [
@@ -84,7 +88,8 @@
     10
    ],
    "ma_note": "第五相",
-   "mn_note": ""
+   "mn_note": "",
+   "ma_note_by": "text"
   },
   {
    "ma": [

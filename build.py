@@ -162,7 +162,27 @@ def load_align(sid):
     import json
     rows = json.loads(p.read_text(encoding="utf-8"))["rows"]
     return [(tuple(r["ma"]) if r["ma"] else None, tuple(r["mn"]) if r["mn"] else None,
-             r.get("ma_note", ""), r.get("mn_note", "")) for r in rows]
+             r.get("ma_note", ""), r.get("mn_note", ""),
+             r.get("ma_note_by", "editor"), r.get("mn_note_by", "editor")) for r in rows]
+
+
+def finalize_align(rows, ma, mn):
+    """備註來源標示與驗證：標為 text(經文原有) 的備註，必須真的出現在該列對應的經文中，
+    否則降級為 editor(編者判斷) 並警告。顯示時加〔經文原有〕／〔編者〕前綴。"""
+    def mk(note, by, st, rng):
+        if not note:
+            return ""
+        if by == "text":
+            txt = "".join(plain_text(p) for _, p in st["paras"][rng[0]:rng[1] + 1]) if rng else ""
+            if note in txt:
+                return f"〔經文原有〕{note}"
+            print(f"警告：{SID} 備註「{note}」標為經文原有，但在該列經文中找不到；改標為編者判斷", file=sys.stderr)
+        return f"〔編者〕{note}"
+    return [(lr, rr, mk(ln, lb, ma, lr), mk(rn, rb, mn, rr)) for lr, rr, ln, rn, lb, rb in rows]
+
+
+def plain_text(p):
+    return re.sub(r"<[^>]+>", "", re.sub(r'<span class="fn".*?</span>', "", p, flags=re.S))
 
 
 ALIGN_ROWS = None if "--auto" in sys.argv else load_align(SID)
@@ -251,6 +271,8 @@ def merge_nikaya(mns):
 
 mn = merge_nikaya(_mns)
 ea = [x for x in sutras if x is not ma and x["cls"] == "agama"]   # 同頁其他北傳經(如 MA100 之後的增壹 41.1)
+if mn and ALIGN_ROWS:
+    ALIGN_ROWS = finalize_align(ALIGN_ROWS, ma, mn)
 if mn and not ALIGN_ROWS:
     ALIGN_ROWS, AUTO = auto_align(ma, mn), True
 
