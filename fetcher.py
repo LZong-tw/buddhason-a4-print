@@ -1,0 +1,71 @@
+"""對 agama.buddhason.org 的禮貌抓取層。
+
+- 遵守 robots.txt 的 crawl-delay（站方目前為 60 秒；讀不到時預設 60）。**沒有繞過或調低的選項。**
+- 間隔以 cache/.last_request 的時間戳跨次執行保存。已快取的檔案不再請求。
+- 誠實的 User-Agent，不偽裝成瀏覽器或其他爬蟲。
+- 偵測機器人驗證頁(Cloudflare)：中止、不快取，不嘗試繞過。
+"""
+import re, subprocess, sys, time
+from pathlib import Path
+
+BASE = "https://agama.buddhason.org"
+UA = "agama-a4-print/0.2 (personal on-demand print layout; honors robots.txt crawl-delay)"
+PAD = {"MA": 3, "SA": 4, "DA": 2, "AA": 3}     # 各部經號補零寬度（取自各部索引頁的實際連結）
+
+
+def parse_id(raw):
+    m = re.fullmatch(r"([A-Za-z]{2})0*(\d+)", raw.strip())
+    if not m or m.group(1).upper() not in PAD:
+        sys.exit(f"經號格式不對或尚未支援：{raw}（支援：{', '.join(PAD)}；例：MA100、MA99、SA1、DA1、AA1）")
+    p, n = m.group(1).upper(), int(m.group(2))
+    return p, f"{p}{n:0{PAD[p]}d}"
+
+
+def page_url(sid):
+    return f"{BASE}/{sid[:2]}/{sid}.htm"
+
+
+class Fetcher:
+    def __init__(self, cache: Path):
+        self.cache = cache
+        self.cache.mkdir(exist_ok=True)
+        self._delay = None
+
+    def cached(self, name):
+        return (self.cache / name).exists()
+
+    @property
+    def delay(self):
+        if self._delay is None:
+            self._delay = 60
+            txt = self._get(BASE + "/robots.txt", "robots.txt", wait=60)
+            m = re.search(r"crawl-delay:\s*(\d+)", txt or "", flags=re.I)
+            if m:
+                self._delay = int(m.group(1))
+        return self._delay
+
+    def _get(self, url, name, wait=None):
+        p = self.cache / name
+        if p.exists():
+            return p.read_text(encoding="utf-8-sig", errors="replace")
+        wait = self.delay if wait is None else wait
+        st = self.cache / ".last_request"
+        last = float(st.read_text()) if st.exists() else 0.0
+        need = wait - (time.time() - last)
+        if need > 0:
+            print(f"（遵守 robots.txt crawl-delay={wait}s，等待 {need:.0f} 秒…）", file=sys.stderr, flush=True)
+            time.sleep(need)
+        r = subprocess.run(["curl", "-fsS", "-A", UA, "-o", str(p), url], capture_output=True, text=True)
+        st.write_text(str(time.time()))
+        if r.returncode:
+            p.unlink(missing_ok=True)
+            sys.exit(f"抓取失敗：{url}\n{r.stderr.strip()}\n(經號是否存在？或站方暫時無法回應，請稍後再試)")
+        txt = p.read_text(encoding="utf-8-sig", errors="replace")
+        if "One moment, please" in txt[:2000]:
+            p.unlink(missing_ok=True)
+            sys.exit(f"站方回應了機器人驗證頁而非內容：{url}\n"
+                     "可能是經號不存在，或請求過於頻繁。本工具不繞過驗證；請確認經號、等一段時間後再試。")
+        return txt
+
+    def get(self, url, name):
+        return self._get(url, name)

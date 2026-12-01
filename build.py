@@ -7,34 +7,38 @@
 import re, subprocess, sys
 from pathlib import Path
 from bs4 import BeautifulSoup
+import fetcher
 
-BASE = "https://agama.buddhason.org"
-_raw = next((a for a in sys.argv[1:] if not a.startswith("-")), "MA100").upper()
-_m = re.fullmatch(r"([A-Z]+)0*(\d+)", _raw)
-if not _m:
-    sys.exit(f"經號格式不對：{_raw}（例：MA100、MA99 或 MA099）")
-SID = f"{_m.group(1)}{int(_m.group(2)):03d}"   # 站上網址是三位數補零，如 MA099
+BASE = fetcher.BASE
+_raw = next((a for a in sys.argv[1:] if not a.startswith("-")), "MA100")
+PREFIX, SID = fetcher.parse_id(_raw)           # 補零寬度依各部而異：MA099 / SA0001 / DA01 / AA001
 ROOT = Path(__file__).parent
 CACHE, OUT = ROOT / "cache", ROOT / "output"
-CACHE.mkdir(exist_ok=True); OUT.mkdir(exist_ok=True)
+OUT.mkdir(exist_ok=True)
+F = fetcher.Fetcher(CACHE)
 
 
 def fetch(url, name):
-    p = CACHE / name
-    if not p.exists():
-        r = subprocess.run(["curl", "-fsS", "-A", "ma-a4-print/0.1 (personal print layout)", "-o", str(p), url],
-                           capture_output=True, text=True)
-        if r.returncode:
-            p.unlink(missing_ok=True)
-            sys.exit(f"抓取失敗：{url}\n{r.stderr.strip()}\n(經號是否存在？站上網址為三位數補零，如 MA099；或站方暫時無法回應，請稍後再試)")
-        if "One moment, please" in p.read_text(encoding="utf-8", errors="replace")[:2000]:
-            p.unlink(missing_ok=True)
-            sys.exit(f"站方回應了機器人驗證頁而非經文：{url}\n"
-                     "可能是經號不存在，或抓取過於頻繁；請確認經號後稍後再試。本工具不繞過驗證；已快取的頁面不會重複抓取(cache/)。")
-    return p.read_text(encoding="utf-8-sig", errors="replace")
+    return F.get(url, name)
 
 
-page = fetch(f"{BASE}/MA/{SID}.htm", f"{SID}.htm")
+if "--plan" in sys.argv:
+    # 只估算需要的網路請求，不發出任何請求
+    need = []
+    if not F.cached(f"{SID}.htm"):
+        need.append(f"{SID}.htm")
+    else:
+        nums = {int(x) // 100 for x in re.findall(r"note\(this,(\d+)\)", (CACHE / f"{SID}.htm").read_text(encoding="utf-8-sig", errors="replace"))}
+        need += [f"note{n}.htm" for n in sorted(nums) if not F.cached(f"note{n}.htm")]
+    if not F.cached("robots.txt"):
+        need.insert(0, "robots.txt")
+    d = 60
+    print(f"{SID}: 需要 {len(need)} 次網路請求 {need}，依 crawl-delay={d}s 約 {len(need) * d // 60} 分鐘"
+          + ("（頁面尚未快取，註釋檔數量待頁面抓到後才知道）" if not F.cached(f"{SID}.htm") else ""))
+    sys.exit(0)
+
+
+page = fetch(fetcher.page_url(SID), f"{SID}.htm")
 soup = BeautifulSoup(page, "lxml")
 _notes_files = {}
 
@@ -68,7 +72,7 @@ def render_line(line_html, notes):
         if not m:
             a.unwrap(); continue
         kind, n = m.group(1), int(m.group(2))
-        txt = global_note(n) if kind == "note" else comp.get(n, "")
+        txt = ("" if "--list" in sys.argv else global_note(n)) if kind == "note" else comp.get(n, "")
         used_comp.add(n) if kind == "local" else None
         a.replace_with(BeautifulSoup(a.get_text() + f'<span class="fn" data-g="{kind[0]}{n}">{txt}</span>', "html.parser"))
     body = s.body.decode_contents() if s.body else s.decode_contents()
@@ -100,7 +104,7 @@ def sutras_from(div, cls):
 sutras = []
 sutras += sutras_from(soup.select_one("div#center div.agama"), "agama")
 sutras += sutras_from(soup.select_one("div#center div.nikaya"), "nikaya")
-pali = soup.select_one("div#center div.pali")
+pali = None if "--no-pali" in sys.argv else soup.select_one("div#center div.pali")
 subject = (soup.select_one("span.subject") or soup.new_tag("x")).get_text()
 heads = [x.get_text() for x in soup.select("div#north span.agama, div#north span.nikaya")]
 page_title = soup.title.get_text()
@@ -117,6 +121,40 @@ for st in sutras:
             used_comp.add(4); done = True
 rest = [k for k in sorted(comp) if k not in used_comp]
 
+def plain_len(p):
+    return len(re.sub(r"<[^>]+>", "", re.sub(r'<span class="fn".*?</span>', "", p, flags=re.S)).replace("\u3000", "").strip())
+
+
+def auto_align(ma, mn, tol=0.025, minc=120):
+    """依累計字數比例把兩部經的段落單調對齊（近似，非語意對齊）。
+    兩經內容順序不同、或一方有大段獨有內容時會錯位——此時請寫 alignments/<經號>.json。"""
+    a = [plain_len(p) for _, p in ma["paras"]]
+    b = [plain_len(p) for _, p in mn["paras"]]
+    Ta, Tb = max(sum(a), 1), max(sum(b), 1)
+    na, nb = len(a), len(b)
+    rows, i, j = [], 0, 0
+    while i < na or j < nb:
+        si, sj = i, j
+        if i < na: i += 1
+        if j < nb: j += 1
+        while True:
+            A, B = sum(a[:i]) / Ta, sum(b[:j]) / Tb
+            la, lb = sum(a[si:i]), sum(b[sj:j])
+            if i >= na and j >= nb:
+                break
+            if A < B - tol and i < na:
+                i += 1
+            elif B < A - tol and j < nb:
+                j += 1
+            elif (la < minc or lb < minc) and (i < na or j < nb):
+                if i < na: i += 1
+                if j < nb: j += 1
+            else:
+                break
+        rows.append(((si, i - 1) if i > si else None, (sj, j - 1) if j > sj else None, "", ""))
+    return rows
+
+
 def load_align(sid):
     p = ROOT / "alignments" / f"{sid}.json"
     if not p.exists():
@@ -127,7 +165,8 @@ def load_align(sid):
              r.get("ma_note", ""), r.get("mn_note", "")) for r in rows]
 
 
-ALIGN_ROWS = load_align(SID)
+ALIGN_ROWS = None if "--auto" in sys.argv else load_align(SID)
+AUTO = False
 
 
 def cell(s, rng, note):
@@ -193,12 +232,33 @@ def sutra_html(s):
     return "\n".join(h)
 
 
-body = [f'<header class="cover"><h1>{page_title}　<small>{"南北傳逐段對讀" if (len(sutras) > 1 and ALIGN_ROWS) else "依序排版（此經尚無逐段對照表）"}</small></h1>'
+ma = next(x for x in sutras if x["cls"] == "agama")
+_mns = [x for x in sutras if x["cls"] == "nikaya"]
+
+
+def merge_nikaya(mns):
+    """一頁可對應多部南傳經（如 SA1 ↔ SN22.12/13/14/51）：合併為一欄，每部前加粗體小標"""
+    if not mns:
+        return None
+    if len(mns) == 1:
+        return mns[0]
+    paras = []
+    for st in mns:
+        paras.append((False, f"<b>{st['title']}</b>"))
+        paras += st["paras"]
+    return dict(cls="nikaya", title=f"{mns[0]['title']} 等 {len(mns)} 經", sub="", paras=paras, notes={})
+
+
+mn = merge_nikaya(_mns)
+ea = [x for x in sutras if x is not ma and x["cls"] == "agama"]   # 同頁其他北傳經(如 MA100 之後的增壹 41.1)
+if mn and not ALIGN_ROWS:
+    ALIGN_ROWS, AUTO = auto_align(ma, mn), True
+
+LICENSE_LINE = ("經文、標點、註釋、比對：莊春江讀經站，CC BY-NC-SA 4.0（姓名標示－非商業性－相同方式分享）；"
+                "本版僅變更版面排列（改作），亦以相同授權釋出。https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant")
+body = [f'<header class="cover"><h1>{page_title}　<small>{("南北傳對讀（自動近似對齊：依字數比例，非語意對齊）" if AUTO else "南北傳逐段對讀") if (mn and ALIGN_ROWS) else "依序排版"}</small></h1>'
         f'<p>{" ／ ".join(heads)}　｜　關涉主題：{subject.replace("關涉主題：", "")}</p>'
-        f'<p class="src">來源：莊春江工作室 {BASE}/MA/{SID}.htm　‧　版式重排僅供個人閱讀列印{"　‧　左右對應為人工依內容分組，非逐字對齊" if ALIGN_ROWS else ""}</p></header>']
-ma = next(x for x in sutras if x["cls"] == "agama" and "中阿含" in x["title"])
-mn = next((x for x in sutras if x["cls"] == "nikaya"), None)
-ea = [x for x in sutras if x is not ma and x["cls"] == "agama"]
+        f'<p class="src">{LICENSE_LINE}</p><p class="src">來源：莊春江讀經站 {fetcher.page_url(SID)}　‧　版式重排僅供個人閱讀列印{("　‧　左右對應為依字數比例的自動近似，請勿當作權威對照" if AUTO else "　‧　左右對應為人工依內容分組，非逐字對齊") if ALIGN_ROWS else ""}</p></header>']
 if mn and ALIGN_ROWS:
     body.append(parallel_html(ma, mn, ALIGN_ROWS))
     for x in ea:
@@ -227,7 +287,7 @@ if "--tex" in sys.argv:
     cp = lambda st, rng: [p for _, p in st["paras"][rng[0]:rng[1] + 1]] if rng else []
     pl = [BeautifulSoup(l, "lxml").get_text().replace("\u3000", " ").strip() for l in split_lines(pali)[1:]] if pali else []
     tex = texout.render(ma, mn, ALIGN_ROWS, ea, [t for t in pl if t],
-                        dict(title=page_title, sub="南北傳逐段對讀", footer=page_title,
+                        dict(title=page_title, sub=("自動近似對齊" if AUTO else "南北傳逐段對讀"), footer=page_title, license=LICENSE_LINE,
                              head=" ／ ".join(heads) + "　｜　關涉主題：" + subject.replace("關涉主題：", "")),
                         cp, dedupe)
     (OUT / f"{SID}_A4_tex.tex").write_text(tex, encoding="utf-8")

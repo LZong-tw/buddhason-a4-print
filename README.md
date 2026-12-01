@@ -15,15 +15,15 @@
 | 輸出 | `output/MA100_A4_tex.pdf` | `output/MA100_A4.pdf` |
 
 ```bash
-python3 build.py MA100 --tex   # 需: apt install texlive-xetex texlive-latex-extra texlive-lang-chinese texlive-lang-cjk fonts-noto-cjk
-python3 build.py MA100 --pdf   # 需: pip install -r requirements.txt
+python3 build.py MA100 --tex --no-pali   # 需: apt install texlive-xetex texlive-latex-extra texlive-lang-chinese texlive-lang-cjk fonts-noto-cjk
+python3 build.py MA100 --pdf --no-pali   # 需: pip install -r requirements.txt
 ```
 
 ## 版型（WeasyPrint 版細節）
 
 - **左北傳（中阿含100）／右南傳（中部14）逐段對讀**，依內容人工分成 17 列；表頭每頁重複。
 - **註釋緊跟在各列對照之後**（小字雙欄），不用翻到經末。同一列左右引用相同名相註時只印一次。註號為全文連續編號。
-- 增壹阿含41品1經（只有部分與 MA100 平行）接在對照表後，單欄排版；巴利語經文獨立起頁、雙欄。
+- 增壹阿含41品1經（只有部分與 MA100 平行）接在對照表後，單欄排版。巴利語經文因授權不明，預設不收錄（見授權）。
 - 留白壓縮：邊界 9–11 mm、正文 11pt、註釋 9pt。全文 14 頁（雙面 7 張）。
 - 純黑白、有頁碼。
 
@@ -53,6 +53,20 @@ python3 build.py MA100 --pdf    # 另產 PDF（需 pip install weasyprint>=62 �
 其他經（如 `MA101`）理論上可用 `python3 build.py MA101`，但未逐一測試；版面結構若與 MA100 不同可能需微調。
 
 
+## 其他經（通用工具）
+
+支援北傳四部：`MA`、`SA`、`DA`、`AA`（補零寬度自動處理）。一頁對應多部南傳經（如 SA1 ↔ 相應部 22.12/13/14/51）時，會合併成南傳欄並加小標。
+
+
+```bash
+python3 build.py SA1 --plan     # 先估算需要幾次網路請求（不發出請求）
+python3 build.py SA1 --tex      # 抓取（自動遵守 60 秒間隔）並排版
+python3 build.py MA99 --pdf     # 經號補零自動處理：MA099 / SA0001 / DA01 / AA001
+```
+
+沒有人工對照表的經，預設用**依字數比例的自動近似對齊**（封面會標明）。這**不是**語意對齊：用 MA100 檢驗，自動邊界與人工邊界完全吻合的僅約一半（16/33），其餘多為 ±1 段。
+**全站規模、站方 robots.txt 規則與本工具的限制見 [docs/SITE.md](docs/SITE.md)** —— 重點：站方要求每次請求間隔 60 秒，北傳四部約 2087 經 ≈ 35 小時，本工具強制遵守、不提供繞過。
+
 ## 新增其他經的對照表
 
 ```bash
@@ -64,8 +78,10 @@ python3 build.py MA101 --pdf
 沒有 `alignments/<經號>.json` 的經會依序單欄排版（封面會標明「此經尚無逐段對照表」）。
 設計決策、試錯紀錄與現成輪子調查見 [docs/WORKFLOW.md](docs/WORKFLOW.md)。
 
-**站方限制：** 抓不到時（經號不存在、站方暫時回 HTTP 500 或機器人驗證頁），工具會中止並不快取壞頁，不會繞過驗證。注意站上網址是三位數補零（`MA099`），工具會自動補。
+**站方限制：** 抓不到時（經號不存在、HTTP 500 或機器人驗證頁），工具會中止並不快取壞頁，不會繞過驗證。
 
-## 版權
+## 授權
 
-經文、標點、註釋、比對皆為**莊春江**所作，版權屬原作者／原網站。本 repo 只提供版面重排工具與個人閱讀用成品，請於流通前確認原站的使用規範，並保留來源標示。
+- **程式碼**：MIT（`LICENSE`）。
+- **經文內容與產生的 PDF／HTML／TeX／對照表**：莊春江讀經站，**CC BY-NC-SA 4.0**（姓名標示－非商業性－相同方式分享）。本版為版面重排（改作），依「相同方式分享」同樣以 CC BY-NC-SA 4.0 釋出。詳見 [LICENSE-CONTENT.md](LICENSE-CONTENT.md)。
+- 巴利語經文（來源為法雨道場 word 版，授權不明）**預設不收錄**：repo 內成品皆以 `--no-pali` 產生；自己本機要用可去掉該旗標。

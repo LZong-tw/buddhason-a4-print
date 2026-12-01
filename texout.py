@@ -12,10 +12,11 @@ def esc(t):
 def inline(html):
     """含 <br>/<sup> 等簡單標記的 HTML 片段 → LaTeX 文字"""
     html = re.sub(r"<br\s*/?>", "\x00", html, flags=re.I)
+    html = re.sub(r"</?b>", lambda m: "\x01" if m.group(0) == "<b>" else "\x02", html, flags=re.I)
     html = re.sub(r"<[^>]+>", "", html)
     import html as H
     html = H.unescape(html)
-    return esc(html).replace("\x00", r"\par ")
+    return esc(html).replace("\x00", r"\par ").replace("\x01", r"\textbf{").replace("\x02", "}")
 
 
 def para(p_html):
@@ -69,7 +70,8 @@ PREAMBLE = r"""
 def render(ma, mn, rows, ea, pali_lines, meta, cell_paras, dedupe):
     L = [PREAMBLE.replace("%(footer)s", esc(meta["footer"]))]
     L.append(r"{\sffamily\bfseries\Large %s}\hfill{\sffamily\footnotesize %s}\par" % (esc(meta["title"]), esc(meta["sub"])))
-    L.append(r"{\sffamily\scriptsize %s}\par\vspace{1mm}\hrule\vspace{1mm}" % esc(meta["head"]))
+    L.append(r"{\sffamily\scriptsize %s}\par" % esc(meta["head"]))
+    L.append(r"{\sffamily\fontsize{6.5}{8}\selectfont\color[gray]{.25} %s}\par\vspace{1mm}\hrule\vspace{1mm}" % esc(meta["license"]))
     L.append(r"\begin{paracol}{2}")
     L.append(r"{\sffamily\bfseries\small %s}\switchcolumn{\sffamily\bfseries\small %s}\switchcolumn*" % (esc("北傳　" + ma["title"]), esc("南傳　" + mn["title"])))
     for i, (lr, rr, ln, rn) in enumerate(rows, 1):
