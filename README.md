@@ -6,18 +6,18 @@
 
 | 經 | LaTeX 版（推薦） | WeasyPrint 版 | 對照 |
 |---|---|---|---|
-| 中阿含100經／苦陰經（下）↔ 中部14經 | [`MA100_A4_tex.pdf`](output/MA100_A4_tex.pdf)（10 頁） | [`MA100_A4.pdf`](output/MA100_A4.pdf)（12 頁） | 人工，17 列 |
-| 中阿含101經／增上心經 ↔ 中部20經 | [`MA101_A4_tex.pdf`](output/MA101_A4_tex.pdf)（5 頁） | [`MA101_A4.pdf`](output/MA101_A4.pdf)（6 頁） | 人工，10 列 |
+| 中阿含100經／苦陰經（下）↔ 中部14經 | [`MA100_A4_tex.pdf`](output/MA100_A4_tex.pdf)（13 頁） | [`MA100_A4.pdf`](output/MA100_A4.pdf)（14 頁） | 人工，17 列 |
+| 中阿含101經／增上心經 ↔ 中部20經 | [`MA101_A4_tex.pdf`](output/MA101_A4_tex.pdf)（7 頁） | [`MA101_A4.pdf`](output/MA101_A4.pdf)（8 頁） | 人工，10 列 |
 
-成品皆以 `--no-pali` 產生（不含巴利語，見「授權」）。
+成品含南傳對應的**巴利語經文**（站方頁面本身即有，排在文末）。不需要時加 `--no-pali`。
 
 ## 快速開始
 
 ```bash
 pip install -r requirements.txt
 python3 build.py MA101 --plan          # 先估算需要幾次網路請求（不發出請求）
-python3 build.py MA101 --tex --no-pali # LaTeX 版 → output/MA101_A4_tex.pdf
-python3 build.py MA101 --pdf --no-pali # WeasyPrint 版 → output/MA101_A4.pdf
+python3 build.py MA101 --tex           # LaTeX 版 → output/MA101_A4_tex.pdf
+python3 build.py MA101 --pdf           # WeasyPrint 版 → output/MA101_A4.pdf
 python3 build.py MA101 --list          # 列出段落索引（寫對照表時用）
 ```
 
@@ -70,4 +70,4 @@ A4、**縮放 100%（實際大小）**、**雙面長邊翻轉**、黑白即可�
 
 - **程式碼**：MIT（[`LICENSE`](LICENSE)）。
 - **經文內容與產出的 PDF／HTML／TeX／對照表**：莊春江讀經站，**CC BY-NC-SA 4.0**（姓名標示－非商業性－相同方式分享）；本版為版面重排（改作），依相同方式分享以同樣授權釋出。詳見 [LICENSE-CONTENT.md](LICENSE-CONTENT.md)。
-- **巴利語經文**來源為法雨道場 word 版，授權不在站方 CC 聲明內、不明。本工具**本機預設會輸出**，加 `--no-pali` 則不輸出；repo 內成品皆以 `--no-pali` 產生。
+- **巴利語經文**是站方頁面自己發布的內容，標示來源為「台灣嘉義法雨道場流通的 word 版本」，本工具原樣收錄並保留該出處標示；法雨道場那一端的授權我無法另行確認。不需要時加 `--no-pali`。
