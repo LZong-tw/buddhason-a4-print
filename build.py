@@ -4,10 +4,15 @@
 用法:  python3 build.py [MA100] [--pdf]
 需要:  python3, beautifulsoup4, lxml, curl;  --pdf 另需 weasyprint(>=62, 頁尾註)
 """
-import re, subprocess, sys
+import os, re, subprocess, sys
 from pathlib import Path
 from bs4 import BeautifulSoup
 import fetcher
+
+# 讓輸出可重現（同樣輸入 → 逐位元組相同的 PDF），避免每次重建都在 git 產生無意義的 diff。
+# 固定時間戳預設為 2026-12-01 00:00 UTC；可用環境變數 SOURCE_DATE_EPOCH 覆蓋。
+os.environ.setdefault("SOURCE_DATE_EPOCH", "1796083200")
+os.environ.setdefault("FORCE_SOURCE_DATE", "1")
 
 BASE = fetcher.BASE
 _raw = next((a for a in sys.argv[1:] if not a.startswith("-")), "MA100")
@@ -187,7 +192,7 @@ def plain_text(p):
 
 ALIGN_ROWS = None if "--auto" in sys.argv else load_align(SID)
 AUTO = False
-HUMAN = bool(ALIGN_ROWS)      # 有人工對照表才算「已審」；否則輸出到 output/_auto/（不入版控）
+HUMAN = bool(ALIGN_ROWS)      # 有人工對照表才算「已審」；否則輸出到 output/auto/（成品仍入版控，但目錄名標明未經人工檢查）
 
 
 def cell(s, rng, note):
@@ -283,7 +288,7 @@ body = [f'<header class="cover"><h1>{page_title}　<small>{("南北傳對讀（�
         f'<p>{" ／ ".join(heads)}　｜　關涉主題：{subject.replace("關涉主題：", "")}</p>'
         f'<p class="src">{LICENSE_LINE}</p><p class="src">來源：莊春江讀經站 {fetcher.page_url(SID)}　‧　版式重排僅供個人閱讀列印{("　‧　左右對應為依字數比例的自動近似，請勿當作權威對照" if AUTO else "　‧　左右對應為人工依內容分組，非逐字對齊") if ALIGN_ROWS else ""}</p></header>']
 if not HUMAN:
-    OUT = OUT / "_auto"
+    OUT = OUT / "auto"
     OUT.mkdir(parents=True, exist_ok=True)
 if mn and ALIGN_ROWS:
     body.append(parallel_html(ma, mn, ALIGN_ROWS))

@@ -74,7 +74,8 @@
 - 不要擅自強制推送或改寫 git 歷史；需要時先問。
 - 不要把個人資料（email 等）放進對外請求或檔案。
 - 提交訊息結尾依 session 提示附註記行（Co-Authored-By、Claude-Session）；除此之外，**不要在 commit 內文、PR 標題與內文、程式註解、文件檔案裡寫模型名稱**。
-- **成品放 `output/` 並入版控，但只限有人工對照表的經**；沒有人工對照表的經（自動近似對齊）由 `build.py` 自動輸出到 `output/_auto/`（`.gitignore` 忽略）。`.gitignore` 是通用規則（`output/*` 再放行 `*_A4*.pdf/html/tex`），**新增經不必改它**；`cache/`、`*.aux`、`*.log` 不入版控。
+- **成品全部入版控**：有人工對照表的放 `output/`；沒有的（自動近似對齊，未經人工檢查）由 `build.py` 自動輸出到 `output/auto/`，封面也會標明。`.gitignore` 只擋 `cache/`、`__pycache__/` 與 `*.aux/*.log/*.out`，**新增經不必改它**。
+- **輸出必須可重現**：`build.py` 預設固定 `SOURCE_DATE_EPOCH`（與 `FORCE_SOURCE_DATE=1`），兩個後端同樣輸入得到逐位元組相同的 PDF，已實測。不要拿掉這個設定，否則每次重建都會在 git 產生無意義 diff。
 
 ## 環境限制（Claude Code 雲端 session）
 

@@ -1,7 +1,5 @@
 cache/
 __pycache__/
-output/*
-!output/*_A4.html
-!output/*_A4.pdf
-!output/*_A4_tex.pdf
-!output/*_A4_tex.tex
+output/**/*.aux
+output/**/*.log
+output/**/*.out
