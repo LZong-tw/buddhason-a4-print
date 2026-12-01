@@ -1,96 +1,73 @@
-# MA100 A4 列印版
+# 莊春江讀經站 A4 列印版（南北傳對讀）
 
-把 [莊春江工作室 中阿含100經](https://agama.buddhason.org/MA/MA100.htm)（含增壹阿含41品1經、南傳中部14經、巴利語、南北傳比對）重排成適合 A4 紙本閱讀的版面。
+把 [莊春江讀經站](https://agama.buddhason.org/) 的經文頁重排成適合 **A4 紙本閱讀**的版面：**北傳阿含在左、南傳尼柯耶在右，逐段對讀**，名相註釋放在頁尾，經文與註釋分得開。
 
-**成品：** `output/MA100_A4_tex.pdf`、`output/MA101_A4_tex.pdf`（LaTeX 版，推薦）；`output/MA100_A4.pdf`、`output/MA101_A4.pdf`（WeasyPrint 版）。
+## 成品
+
+| 經 | LaTeX 版（推薦） | WeasyPrint 版 | 對照 |
+|---|---|---|---|
+| 中阿含100經／苦陰經（下）↔ 中部14經 | [`MA100_A4_tex.pdf`](output/MA100_A4_tex.pdf)（10 頁） | [`MA100_A4.pdf`](output/MA100_A4.pdf)（12 頁） | 人工，17 列 |
+| 中阿含101經／增上心經 ↔ 中部20經 | [`MA101_A4_tex.pdf`](output/MA101_A4_tex.pdf)（5 頁） | [`MA101_A4.pdf`](output/MA101_A4.pdf)（6 頁） | 人工，10 列 |
+
+成品皆以 `--no-pali` 產生（不含巴利語，見「授權」）。
+
+## 快速開始
+
+```bash
+pip install -r requirements.txt
+python3 build.py MA101 --plan          # 先估算需要幾次網路請求（不發出請求）
+python3 build.py MA101 --tex --no-pali # LaTeX 版 → output/MA101_A4_tex.pdf
+python3 build.py MA101 --pdf --no-pali # WeasyPrint 版 → output/MA101_A4.pdf
+python3 build.py MA101 --list          # 列出段落索引（寫對照表時用）
+```
+
+經號：`MA`、`SA`、`DA`、`AA` 加編號，補零自動處理（`MA99` → `MA099`、`SA1` → `SA0001`、`DA1` → `DA01`）。已測試：MA100、MA101（出圖）、SA1（出圖）、DA1、AA1（僅確認解析）。**南傳各部（SN、MN、DN、AN…）作為獨立入口尚未支援**；`MN/index.htm` 實測回 HTTP 403，原因未查。
 
 ## 兩個排版後端
 
 | | `--tex`（LaTeX paracol，**推薦**） | `--pdf`（WeasyPrint） |
 |---|---|---|
-| 註釋位置 | **真正的頁尾註**，在各自那一欄的頁底 | 每列對照後的灰底註釋區 |
-| 頁數 | 13 | 14 |
-| 中文字型 | Noto Serif CJK（明體，適合長篇閱讀） | Noto Sans CJK（黑體） |
-| 依賴 | xelatex + paracol + xeCJK（約數百 MB） | `pip install weasyprint` |
-| 輸出 | `output/MA100_A4_tex.pdf` | `output/MA100_A4.pdf` |
+| 註釋位置 | **真正的頁尾註**，在各自那一欄的頁底 | 每列對照之後的灰底註釋區 |
+| 中文字型 | Noto Serif CJK（明體） | Noto Sans CJK（黑體） |
+| 依賴 | xelatex、paracol、xeCJK（數百 MB） | `pip install weasyprint` |
 
 ```bash
-python3 build.py MA100 --tex --no-pali   # 需: apt install texlive-xetex texlive-latex-extra texlive-lang-chinese texlive-lang-cjk fonts-noto-cjk
-python3 build.py MA100 --pdf --no-pali   # 需: pip install -r requirements.txt
+apt install texlive-xetex texlive-latex-extra texlive-lang-chinese texlive-lang-cjk fonts-noto-cjk
 ```
 
-## 版型（WeasyPrint 版細節）
+WeasyPrint 無法在表格儲存格內做頁尾註（含註釋的列會被整列推到下一頁而留下大片空白），所以改為列後註；代價是跨頁的長列，註釋要到該列結束處才出現。調整字級：改 `print.css` 的 `html { font-size }`（正文）與 `.fn { font-size }`（註釋）。
 
-- **左北傳（中阿含100）／右南傳（中部14）逐段對讀**，依內容人工分成 17 列；表頭每頁重複。
-- **註釋緊跟在各列對照之後**（小字雙欄），不用翻到經末。同一列左右引用相同名相註時只印一次。註號為全文連續編號。
-- 增壹阿含41品1經（只有部分與 MA100 平行）接在對照表後，單欄排版。巴利語經文因授權不明，預設不收錄（見授權）。
-- 留白壓縮：邊界 9–11 mm、正文 11pt、註釋 9pt。全文 14 頁（雙面 7 張）。
-- 純黑白、有頁碼。
+## 對照怎麼來的
 
-## 對讀的限制（誠實說明）
+- **人工對照**：`alignments/<經號>.json`，目前有 MA100、MA101。左右哪一段對應哪一段**是編者的人工判斷**，經文並不標示南傳對應。
+- **沒有對照表的經**：自動用**依字數比例的近似對齊**，封面會標明。這不是語意對齊：用 MA100 檢驗，自動邊界與人工邊界完全吻合的只有 16/33，其餘多為 ±1 段；兩經順序不同、或一方有大段獨有內容時會錯位。這只是**一部經**的樣本，不能外推。
+- **兩經順序不同處不重排南傳**，以「見第 N 列」交叉指引標示（例：MA100 第 12 列 ↔ MN 5–7 在第 4 列）。對照列號僅供本文件內定位，非原典編號。
+- **備註來源標示**：每列小字備註標明 **〔經文原有〕**（字串確實出現在該列經文中，例：MA101 的「第一相」；**程式會驗證**，找不到就降級並警告）或 **〔編者〕**（編者判斷）。在 JSON 用 `ma_note_by` / `mn_note_by`（`text` 或 `editor`，預設 `editor`）設定。
+- **新增對照表**：`--list` 看段落索引，參照 `alignments/MA101.json` 的格式寫一份。
 
-- 左右對應是**人工依內容判斷**，不是逐字對齊。MA 段落切得較碎、MN 較長，所以一列可能是 1 對 3。
-- **兩經順序不同處不重排南傳**：MA「欲無樂…我知如真」一段（第 12 列）對應南傳較前面的 MN 5–7（第 4 列）；表中以「見第 N 列」交叉指引標示。對照表每列左側有列號 1–17，僅供本文件內定位，非原典編號。
-- 目前人工對照表有 MA100、MA101（`alignments/`）；其他經用自動近似對齊。
-- 註釋含大量菩提比丘、智髻比丘英譯對照，頁尾註因此偏多，可略讀。
-- **註釋是「每列之後」，不是真正的頁尾註。** WeasyPrint 對表格儲存格內的頁尾註處理不良，會讓整列被推到下一頁而留出大片空白，所以改成列後註。代價是跨頁的長列，註釋會在該列結束處（可能是下一頁）才出現。
-- 字級可調：改 `print.css` 的 `html { font-size }`（正文）與 `.fn { font-size }`（註釋）後重新產生，頁數會隨之增減。
+## 抓取規則（重要）
+
+站方 robots.txt 要求 **crawl-delay 60 秒**，並明列 AI 訓練爬蟲為 Disallow。本工具：
+
+- 強制遵守 60 秒間隔（`fetcher.py`），**沒有調低或繞過的選項**；已快取的頁面（`cache/`，不入版控）不重複請求。
+- 抓到機器人驗證頁時中止、不快取，不嘗試繞過。
+- 定位是個人按需、逐經使用，**不是全站爬蟲**：北傳四部約 2087 經，以 60 秒/頁連續抓取約 35 小時。
+
+規模、robots.txt 全文要點與授權查證見 [docs/SITE.md](docs/SITE.md)；設計決策、試錯與現成輪子調查見 [docs/WORKFLOW.md](docs/WORKFLOW.md)。
+
+## 限制
+
+- 註釋含大量菩提比丘、智髻比丘英譯對照，頁尾註偏多，可略讀。
+- 註號：LaTeX 版為每欄各自編號；WeasyPrint 版為全文連續編號。
+- 一欄比另一欄短時，另一欄會等它，頁面內有空洞（逐段對讀本身的代價）。
+- 我只仔細檢查了部分頁面的渲染，不是每頁；LaTeX 版仍有未逐條處理的 Overfull/Underfull 警告。
 
 ## 列印設定
 
-- A4、**縮放 100%（實際大小）**，不要選「符合頁面」
-- **雙面列印，長邊翻轉**
-- 黑白即可
-
-## 重新產生
-
-```bash
-pip install -r requirements.txt
-python3 build.py MA100          # 只產生 output/MA100_A4.html（可用瀏覽器列印）
-python3 build.py MA100 --pdf    # 另產 PDF（需 pip install weasyprint>=62 與 Noto Sans CJK TC 字型）
-```
-
-其他經（如 `MA101`）理論上可用 `python3 build.py MA101`，但未逐一測試；版面結構若與 MA100 不同可能需微調。
-
-
-## 其他經（通用工具）
-
-支援北傳四部：`MA`、`SA`、`DA`、`AA`（補零寬度自動處理）。一頁對應多部南傳經（如 SA1 ↔ 相應部 22.12/13/14/51）時，會合併成南傳欄並加小標。
-
-
-```bash
-python3 build.py SA1 --plan     # 先估算需要幾次網路請求（不發出請求）
-python3 build.py SA1 --tex      # 抓取（自動遵守 60 秒間隔）並排版
-python3 build.py MA99 --pdf     # 經號補零自動處理：MA099 / SA0001 / DA01 / AA001
-```
-
-沒有人工對照表的經，預設用**依字數比例的自動近似對齊**（封面會標明）。這**不是**語意對齊：用 MA100 檢驗，自動邊界與人工邊界完全吻合的僅約一半（16/33），其餘多為 ±1 段。
-**全站規模、站方 robots.txt 規則與本工具的限制見 [docs/SITE.md](docs/SITE.md)** —— 重點：站方要求每次請求間隔 60 秒，北傳四部約 2087 經 ≈ 35 小時，本工具強制遵守、不提供繞過。
-
-## 對照備註的來源標示
-
-對照表每列的小字備註都會標明來源：
-
-- **〔經文原有〕**：該字串確實出現在該列的經文裡（例：MA101 每段末的「當以數數念此第一相」）。**程式會驗證**：標為 `text` 的備註若在該列經文中找不到，會自動降級為編者判斷並警告。
-- **〔編者〕**：編者判斷（例：「南傳此義見前：第 4 列」）。
-
-另外，**左右哪一段對應哪一段本身一律是編者的人工判斷**，經文並不會標示南傳對應；只有北傳自身的標記（如「第一相」）可能是經文原有。在 `alignments/*.json` 用 `ma_note_by` / `mn_note_by`（`text` 或 `editor`）設定。
-
-## 新增其他經的對照表
-
-```bash
-python3 build.py MA101 --list      # 列出兩部經的段落索引
-cp alignments/MA100.json alignments/MA101.json   # 參照格式，改成該經的分組
-python3 build.py MA101 --pdf
-```
-
-沒有 `alignments/<經號>.json` 的經會依序單欄排版（封面會標明「此經尚無逐段對照表」）。
-設計決策、試錯紀錄與現成輪子調查見 [docs/WORKFLOW.md](docs/WORKFLOW.md)。
-
-**站方限制：** 抓不到時（經號不存在、HTTP 500 或機器人驗證頁），工具會中止並不快取壞頁，不會繞過驗證。
+A4、**縮放 100%（實際大小）**、**雙面長邊翻轉**、黑白即可。
 
 ## 授權
 
-- **程式碼**：MIT（`LICENSE`）。
-- **經文內容與產生的 PDF／HTML／TeX／對照表**：莊春江讀經站，**CC BY-NC-SA 4.0**（姓名標示－非商業性－相同方式分享）。本版為版面重排（改作），依「相同方式分享」同樣以 CC BY-NC-SA 4.0 釋出。詳見 [LICENSE-CONTENT.md](LICENSE-CONTENT.md)。
-- 巴利語經文（來源為法雨道場 word 版，授權不明）**預設不收錄**：repo 內成品皆以 `--no-pali` 產生；自己本機要用可去掉該旗標。
+- **程式碼**：MIT（[`LICENSE`](LICENSE)）。
+- **經文內容與產出的 PDF／HTML／TeX／對照表**：莊春江讀經站，**CC BY-NC-SA 4.0**（姓名標示－非商業性－相同方式分享）；本版為版面重排（改作），依相同方式分享以同樣授權釋出。詳見 [LICENSE-CONTENT.md](LICENSE-CONTENT.md)。
+- **巴利語經文**來源為法雨道場 word 版，授權不在站方 CC 聲明內、不明。本工具**本機預設會輸出**，加 `--no-pali` 則不輸出；repo 內成品皆以 `--no-pali` 產生。
