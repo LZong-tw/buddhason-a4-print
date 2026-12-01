@@ -9,7 +9,11 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 
 BASE = "https://agama.buddhason.org"
-SID = next((a for a in sys.argv[1:] if not a.startswith("-")), "MA100").upper()
+_raw = next((a for a in sys.argv[1:] if not a.startswith("-")), "MA100").upper()
+_m = re.fullmatch(r"([A-Z]+)0*(\d+)", _raw)
+if not _m:
+    sys.exit(f"經號格式不對：{_raw}（例：MA100、MA99 或 MA099）")
+SID = f"{_m.group(1)}{int(_m.group(2)):03d}"   # 站上網址是三位數補零，如 MA099
 ROOT = Path(__file__).parent
 CACHE, OUT = ROOT / "cache", ROOT / "output"
 CACHE.mkdir(exist_ok=True); OUT.mkdir(exist_ok=True)
@@ -22,11 +26,11 @@ def fetch(url, name):
                            capture_output=True, text=True)
         if r.returncode:
             p.unlink(missing_ok=True)
-            sys.exit(f"抓取失敗：{url}\n{r.stderr.strip()}\n(站方偶爾回 HTTP 500；請稍後再試或換經號)")
+            sys.exit(f"抓取失敗：{url}\n{r.stderr.strip()}\n(經號是否存在？站上網址為三位數補零，如 MA099；或站方暫時無法回應，請稍後再試)")
         if "One moment, please" in p.read_text(encoding="utf-8", errors="replace")[:2000]:
             p.unlink(missing_ok=True)
             sys.exit(f"站方回應了機器人驗證頁而非經文：{url}\n"
-                     "請降低抓取頻率、稍後再試。本工具不繞過驗證；已快取的頁面不會重複抓取(cache/)。")
+                     "可能是經號不存在，或抓取過於頻繁；請確認經號後稍後再試。本工具不繞過驗證；已快取的頁面不會重複抓取(cache/)。")
     return p.read_text(encoding="utf-8-sig", errors="replace")
 
 
