@@ -282,10 +282,12 @@ if mn and ALIGN_ROWS:
 if mn and not ALIGN_ROWS:
     ALIGN_ROWS, AUTO = auto_align(ma, mn), True
 
+_subj = subject.replace("關涉主題：", "").strip()
+HEAD_SUBJ = f"　｜　關涉主題：{_subj}" if _subj else ""     # 站方沒給主題時不印空標籤
 LICENSE_LINE = ("經文、標點、註釋、比對：莊春江讀經站，CC BY-NC-SA 4.0（姓名標示－非商業性－相同方式分享）；"
                 "本版僅變更版面排列（改作），亦以相同授權釋出。https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant")
 body = [f'<header class="cover"><h1>{page_title}　<small>{("南北傳對讀（自動近似對齊：依字數比例，非語意對齊）" if AUTO else "南北傳逐段對讀") if (mn and ALIGN_ROWS) else "依序排版"}</small></h1>'
-        f'<p>{" ／ ".join(heads)}　｜　關涉主題：{subject.replace("關涉主題：", "")}</p>'
+        f'<p>{" ／ ".join(heads)}{HEAD_SUBJ}</p>'
         f'<p class="src">{LICENSE_LINE}</p><p class="src">來源：莊春江讀經站 {fetcher.page_url(SID)}　‧　版式重排僅供個人閱讀列印{("　‧　左右對應為依字數比例的自動近似，請勿當作權威對照" if AUTO else "　‧　左右對應為人工依內容分組，非逐字對齊") if ALIGN_ROWS else ""}</p></header>']
 if not HUMAN:
     OUT = OUT / "auto"
@@ -319,7 +321,7 @@ if "--tex" in sys.argv:
     pl = [BeautifulSoup(l, "lxml").get_text().replace("\u3000", " ").strip() for l in split_lines(pali)[1:]] if pali else []
     tex = texout.render(ma, mn, ALIGN_ROWS, ea, [t for t in pl if t],
                         dict(title=page_title, sub=("自動近似對齊" if AUTO else "南北傳逐段對讀"), footer=page_title, license=LICENSE_LINE,
-                             head=" ／ ".join(heads) + "　｜　關涉主題：" + subject.replace("關涉主題：", "")),
+                             head=" ／ ".join(heads) + HEAD_SUBJ),
                         cp, dedupe)
     (OUT / f"{SID}_A4_tex.tex").write_text(tex, encoding="utf-8")
     for _ in range(2):
