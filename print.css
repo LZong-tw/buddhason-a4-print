@@ -1,0 +1,37 @@
+/* A4 列印版型：單欄正文 + 雙欄小字註釋；各經獨立起頁；黑白友善 */
+@page { size: A4; }
+* { box-sizing: border-box; }
+html { font-size: 10.5pt; }
+body {
+  font-family: "Liberation Serif","DejaVu Serif","Noto Serif CJK TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",serif;
+  line-height: 1.85; color: #000; margin: 0; text-align: justify; text-justify: inter-ideograph;
+  orphans: 3; widows: 3;
+}
+/* 中文優先用 CJK 字型，拉丁字(含巴利語變音符號)用 Latin 字型 */
+body, h1, h2, h3 { font-family: "DejaVu Serif","Liberation Serif","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif; }
+header.cover { margin-bottom: 1.2em; padding-bottom: .6em; border-bottom: 1.5pt solid #000; }
+h1 { font-size: 20pt; margin: 0 0 .2em; }
+.cover p { margin: .1em 0; text-indent: 0; font-size: 10pt; }
+.cover .src { font-size: 8.5pt; color: #444; }
+section.sutra { break-before: page; }
+header.cover + section.sutra { break-before: auto; }
+h2 { font-size: 14pt; margin: 0 0 .1em; border-bottom: .6pt solid #000; padding-bottom: .15em; }
+p.sub { font-size: 9pt; color: #333; margin: .2em 0 .9em; text-indent: 0; }
+p { margin: 0 0 .55em; }
+p.i { text-indent: 2em; }
+p.h { text-indent: 0; }
+sup { font-size: 6.5pt; line-height: 0; vertical-align: super; font-family: "DejaVu Sans","Noto Sans CJK TC",sans-serif; }
+sup.n { font-weight: bold; margin-left: .05em; }
+sup.c { font-weight: bold; border: .5pt solid #000; padding: 0 1pt; margin-left: .1em; }
+.notes { margin-top: 1.4em; border-top: .8pt solid #000; padding-top: .3em; font-size: 8.5pt; line-height: 1.55; text-align: left; }
+.notes h3 { font-size: 10pt; margin: 0 0 .4em; }
+.notes ol { column-count: 2; column-gap: 8mm; margin: 0; padding: 0; list-style: none; }
+.notes li { break-inside: avoid; margin: 0 0 .5em; padding-left: 1.6em; text-indent: -1.6em; }
+.notes li::before { content: counter(list-item) "."; font-weight: bold; display: inline-block; width: 1.6em; text-indent: 0; }
+ol.cmp { padding-left: 0; list-style: none; font-size: 9.5pt; line-height: 1.7; }
+ol.cmp li { margin-bottom: .6em; padding-left: 2.2em; text-indent: -2.2em; text-align: left; }
+ol.cmp li::before { content: "比" counter(list-item) "　"; font-weight: bold; }
+section.pali { font-size: 9.5pt; line-height: 1.6; text-align: left; hyphens: manual; }
+section.pali p { margin-bottom: .5em; }
+section.pali h2 { font-size: 12pt; }
+@media screen { body { max-width: 190mm; margin: 0 auto; padding: 8mm; } section.sutra { margin-top: 12mm; } }
