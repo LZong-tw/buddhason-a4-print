@@ -145,11 +145,29 @@ def dedupe(right, left):
                   lambda m: "" if m.group(1) in seen else m.group(0), right, flags=re.S)
 
 
+_ctr = [0]
+
+
+def extract(cell_html, bucket):
+    """把儲存格內的註釋抽成上標編號，內容收進 bucket（每列之後印出）"""
+    def sub(m):
+        _ctr[0] += 1
+        bucket.append((_ctr[0], m.group(1)))
+        return f'<sup class="n">{_ctr[0]}</sup>'
+    return re.sub(r'<span class="fn" data-g="[nl]\d+">(.*?)</span>', sub, cell_html, flags=re.S)
+
+
 def parallel_html(ma, mn, rows):
     h = [f'<table class="par"><thead><tr><th>北傳　{ma["title"]}</th><th>南傳　{mn["title"]}</th></tr></thead><tbody>']
     for lr, rr, ln, rn in rows:
         L = cell(ma, lr, ln)
-        h.append(f'<tr><td>{L}</td><td>{dedupe(cell(mn, rr, rn), L)}</td></tr>')
+        R = dedupe(cell(mn, rr, rn), L)
+        notes = []
+        L, R = extract(L, notes), extract(R, notes)
+        h.append(f'<tr class="t"><td>{L}</td><td>{R}</td></tr>')
+        if notes:
+            items = "".join(f'<li><b>{n}.</b> {t}</li>' for n, t in notes)
+            h.append(f'<tr class="nt"><td colspan="2"><ul>{items}</ul></td></tr>')
     h.append("</tbody></table>")
     return "\n".join(h)
 

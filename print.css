@@ -12,7 +12,7 @@ header.cover { margin: 0 0 2mm; padding-bottom: 1mm; border-bottom: 1pt solid #0
 h1 { font-size: 14pt; margin: 0; } h1 small { font-size: 9pt; font-weight: normal; }
 .cover p { margin: 0; text-indent: 0; font-size: 8pt; line-height: 1.4; }
 .cover .src { color: #444; font-size: 7pt; }
-p { margin: 0 0 .3em; orphans: 2; widows: 2; }
+p { margin: 0 0 .3em; orphans: 1; widows: 1; }
 p.i { text-indent: 2em; } p.h { text-indent: 0; }
 p.xref { font-size: 8.5pt; color: #444; text-indent: 0; margin-bottom: .2em; }
 
@@ -36,7 +36,14 @@ h2 { font-size: 10.5pt; margin: 0; border-bottom: .5pt solid #000; padding-botto
 p.sub { font-size: 7.5pt; color: #333; margin: .1em 0 .4em; text-indent: 0; }
 section.rest { font-size: 9pt; text-align: left; margin-top: 2mm; }
 section.rest h3 { font-size: 8.5pt; margin: 0; }
-section.pali { break-before: page; font-size: 9.5pt; line-height: 1.45; text-align: left; column-count: 2; column-gap: 6mm; }
+section.pali { margin-top: 3mm; font-size: 9.5pt; line-height: 1.45; text-align: left; column-count: 2; column-gap: 6mm; }
 section.pali h2, section.pali p.sub { column-span: all; }
 section.pali p { margin-bottom: .35em; }
 @media screen { body { max-width: 200mm; margin: 0 auto; padding: 6mm; } }
+
+/* 每列後的註釋區 */
+sup.n { font-size: 7.5pt; font-weight: bold; vertical-align: super; line-height: 0; font-family: "DejaVu Sans"; }
+table.par tr.nt td { border: 0; border-top: .4pt solid #888; padding: 1mm 0 2mm; }
+table.par tr.nt ul { list-style: none; margin: 0; padding: 0; column-count: 2; column-gap: 5mm; font-size: 9pt; line-height: 1.4; text-align: left; }
+table.par tr.nt li { margin: 0 0 .25em; break-inside: avoid; padding-left: 1.7em; text-indent: -1.7em; }
+table.par tbody tr.t + tr.nt td, table.par tbody tr.nt + tr.t td { border-top: .4pt solid #888; }
