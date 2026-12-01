@@ -47,3 +47,12 @@ table.par tr.nt td { border: 0; border-top: .4pt solid #888; padding: 1mm 0 2mm;
 table.par tr.nt ul { list-style: none; margin: 0; padding: 0; column-count: 2; column-gap: 5mm; font-size: 9pt; line-height: 1.4; text-align: left; }
 table.par tr.nt li { margin: 0 0 .25em; break-inside: avoid; padding-left: 1.7em; text-indent: -1.7em; }
 table.par tbody tr.t + tr.nt td, table.par tbody tr.nt + tr.t td { border-top: .4pt solid #888; }
+
+/* 列號欄 */
+table.par col.cn { width: 6mm; }
+table.par td.rn { font: bold 8pt "DejaVu Sans"; color: #444; text-align: right; padding: .6mm 1.5mm 0 0 !important; border-right: 0 !important; }
+table.par th:first-child { border-right: 0 !important; padding: 0 !important; }
+table.par td:nth-child(2), table.par th:nth-child(2) { padding-right: 2.5mm; border-right: .4pt solid #888; padding-left: 0; }
+table.par tr.nt td:nth-child(2) { border-right: 0; padding-right: 0; }
+table.par tr.nt td:first-child { border-right: 0; padding: 0; border-top: 0; }
+table.par tr.nt td:last-child { padding-left: 0; }

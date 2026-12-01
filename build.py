@@ -111,7 +111,7 @@ ALIGN = {"MA100": [
     ((0, 2), (0, 2), "", ""),
     ((3, 3), (3, 3), "", ""),
     ((4, 5), (4, 4), "", ""),
-    ((6, 8), (5, 7), "（北傳此處為請法，南傳無）", "（此段北傳對應在後：MA「欲無樂…我知如真」一段）"),
+    ((6, 8), (5, 7), "（北傳此處為請法，南傳無）", "（此段北傳對應在後：見第 12 列）"),
     ((9, 9), (8, 8), "", ""),
     ((10, 10), (9, 11), "", ""),
     ((11, 12), (12, 12), "", ""),
@@ -119,7 +119,7 @@ ALIGN = {"MA100": [
     ((14, 14), (14, 14), "", ""),
     ((15, 15), (15, 15), "", ""),
     ((16, 17), (16, 16), "", ""),
-    ((18, 18), None, "", "（南傳此義見前：MN 5–7）"),
+    ((18, 18), None, "", "（南傳此義見前：第 4 列）"),
     ((19, 19), (17, 17), "", ""),
     ((20, 20), (18, 18), "", ""),
     ((21, 21), (19, 25), "", ""),
@@ -158,16 +158,16 @@ def extract(cell_html, bucket):
 
 
 def parallel_html(ma, mn, rows):
-    h = [f'<table class="par"><thead><tr><th>北傳　{ma["title"]}</th><th>南傳　{mn["title"]}</th></tr></thead><tbody>']
-    for lr, rr, ln, rn in rows:
+    h = [f'<table class="par"><colgroup><col class="cn"><col><col></colgroup><thead><tr><th></th><th>北傳　{ma["title"]}</th><th>南傳　{mn["title"]}</th></tr></thead><tbody>']
+    for i, (lr, rr, ln, rn) in enumerate(rows, 1):
         L = cell(ma, lr, ln)
         R = dedupe(cell(mn, rr, rn), L)
         notes = []
         L, R = extract(L, notes), extract(R, notes)
-        h.append(f'<tr class="t"><td>{L}</td><td>{R}</td></tr>')
+        h.append(f'<tr class="t"><td class="rn">{i}</td><td>{L}</td><td>{R}</td></tr>')
         if notes:
             items = "".join(f'<li><b>{n}.</b> {t}</li>' for n, t in notes)
-            h.append(f'<tr class="nt"><td colspan="2"><ul>{items}</ul></td></tr>')
+            h.append(f'<tr class="nt"><td></td><td colspan="2"><ul>{items}</ul></td></tr>')
     h.append("</tbody></table>")
     return "\n".join(h)
 
