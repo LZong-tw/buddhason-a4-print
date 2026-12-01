@@ -6,6 +6,8 @@
 
 在 [`output/`](output/)：`<經號>_A4_tex.pdf`（LaTeX 版，推薦）與 `<經號>_A4.pdf`（WeasyPrint 版）。含南傳對應的**巴利語經文**（站方頁面本身即有，排在文末）；不需要時加 `--no-pali`。
 
+只有**有人工對照表**（`alignments/<經號>.json`）的經才輸出到 `output/` 並入版控；沒有的經（自動近似對齊，未經人工檢查）輸出到 `output/_auto/`，不入版控。
+
 ## 快速開始
 
 ```bash

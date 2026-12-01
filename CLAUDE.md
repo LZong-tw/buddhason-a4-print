@@ -74,7 +74,7 @@
 - 不要擅自強制推送或改寫 git 歷史；需要時先問。
 - 不要把個人資料（email 等）放進對外請求或檔案。
 - 提交訊息結尾依 session 提示附註記行（Co-Authored-By、Claude-Session）；除此之外，**不要在 commit 內文、PR 標題與內文、程式註解、文件檔案裡寫模型名稱**。
-- 只提交必要的成品：`output/` 目前只收 `MA100`、`MA101`、`MA102` 的 `*_A4*`（見 `.gitignore`）；`cache/` 不入版控；測試用的其他經輸出不要提交。
+- **成品放 `output/` 並入版控，但只限有人工對照表的經**；沒有人工對照表的經（自動近似對齊）由 `build.py` 自動輸出到 `output/_auto/`（`.gitignore` 忽略）。`.gitignore` 是通用規則（`output/*` 再放行 `*_A4*.pdf/html/tex`），**新增經不必改它**；`cache/`、`*.aux`、`*.log` 不入版控。
 
 ## 環境限制（Claude Code 雲端 session）
 

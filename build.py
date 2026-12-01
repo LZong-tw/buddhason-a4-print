@@ -187,6 +187,7 @@ def plain_text(p):
 
 ALIGN_ROWS = None if "--auto" in sys.argv else load_align(SID)
 AUTO = False
+HUMAN = bool(ALIGN_ROWS)      # 有人工對照表才算「已審」；否則輸出到 output/_auto/（不入版控）
 
 
 def cell(s, rng, note):
@@ -281,6 +282,9 @@ LICENSE_LINE = ("經文、標點、註釋、比對：莊春江讀經站，CC BY-
 body = [f'<header class="cover"><h1>{page_title}　<small>{("南北傳對讀（自動近似對齊：依字數比例，非語意對齊）" if AUTO else "南北傳逐段對讀") if (mn and ALIGN_ROWS) else "依序排版"}</small></h1>'
         f'<p>{" ／ ".join(heads)}　｜　關涉主題：{subject.replace("關涉主題：", "")}</p>'
         f'<p class="src">{LICENSE_LINE}</p><p class="src">來源：莊春江讀經站 {fetcher.page_url(SID)}　‧　版式重排僅供個人閱讀列印{("　‧　左右對應為依字數比例的自動近似，請勿當作權威對照" if AUTO else "　‧　左右對應為人工依內容分組，非逐字對齊") if ALIGN_ROWS else ""}</p></header>']
+if not HUMAN:
+    OUT = OUT / "_auto"
+    OUT.mkdir(parents=True, exist_ok=True)
 if mn and ALIGN_ROWS:
     body.append(parallel_html(ma, mn, ALIGN_ROWS))
     for x in ea:
