@@ -1,37 +1,42 @@
-/* A4 列印版型：單欄正文 + 雙欄小字註釋；各經獨立起頁；黑白友善 */
-@page { size: A4; }
-* { box-sizing: border-box; }
-html { font-size: 10.5pt; }
-body {
-  font-family: "Liberation Serif","DejaVu Serif","Noto Serif CJK TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",serif;
-  line-height: 1.85; color: #000; margin: 0; text-align: justify; text-justify: inter-ideograph;
-  orphans: 3; widows: 3;
+/* A4 對讀版（WeasyPrint）：左北傳／右南傳逐段對照 + 每頁頁尾註；留白壓縮 */
+@page {
+  size: A4; margin: 9mm 9mm 11mm 11mm;
+  counter-reset: footnote;
+  @bottom-center { content: "中阿含100經 ‧ 中部14經　—　" counter(page) " / " counter(pages); font: 7pt "Noto Sans CJK TC"; color: #555; }
+  @footnotes { border-top: .5pt solid #000; margin-top: 1.5mm; padding-top: 1mm; }
 }
-/* 中文優先用 CJK 字型，拉丁字(含巴利語變音符號)用 Latin 字型 */
-body, h1, h2, h3 { font-family: "DejaVu Serif","Liberation Serif","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif; }
-header.cover { margin-bottom: 1.2em; padding-bottom: .6em; border-bottom: 1.5pt solid #000; }
-h1 { font-size: 20pt; margin: 0 0 .2em; }
-.cover p { margin: .1em 0; text-indent: 0; font-size: 10pt; }
-.cover .src { font-size: 8.5pt; color: #444; }
-section.sutra { break-before: page; }
-header.cover + section.sutra { break-before: auto; }
-h2 { font-size: 14pt; margin: 0 0 .1em; border-bottom: .6pt solid #000; padding-bottom: .15em; }
-p.sub { font-size: 9pt; color: #333; margin: .2em 0 .9em; text-indent: 0; }
-p { margin: 0 0 .55em; }
-p.i { text-indent: 2em; }
-p.h { text-indent: 0; }
-sup { font-size: 6.5pt; line-height: 0; vertical-align: super; font-family: "DejaVu Sans","Noto Sans CJK TC",sans-serif; }
-sup.n { font-weight: bold; margin-left: .05em; }
-sup.c { font-weight: bold; border: .5pt solid #000; padding: 0 1pt; margin-left: .1em; }
-.notes { margin-top: 1.4em; border-top: .8pt solid #000; padding-top: .3em; font-size: 8.5pt; line-height: 1.55; text-align: left; }
-.notes h3 { font-size: 10pt; margin: 0 0 .4em; }
-.notes ol { column-count: 2; column-gap: 8mm; margin: 0; padding: 0; list-style: none; }
-.notes li { break-inside: avoid; margin: 0 0 .5em; padding-left: 1.6em; text-indent: -1.6em; }
-.notes li::before { content: counter(list-item) "."; font-weight: bold; display: inline-block; width: 1.6em; text-indent: 0; }
-ol.cmp { padding-left: 0; list-style: none; font-size: 9.5pt; line-height: 1.7; }
-ol.cmp li { margin-bottom: .6em; padding-left: 2.2em; text-indent: -2.2em; text-align: left; }
-ol.cmp li::before { content: "比" counter(list-item) "　"; font-weight: bold; }
-section.pali { font-size: 9.5pt; line-height: 1.6; text-align: left; hyphens: manual; }
-section.pali p { margin-bottom: .5em; }
-section.pali h2 { font-size: 12pt; }
-@media screen { body { max-width: 190mm; margin: 0 auto; padding: 8mm; } section.sutra { margin-top: 12mm; } }
+html { font-size: 9.5pt; }
+body { font-family: "DejaVu Serif","Noto Sans CJK TC",sans-serif; line-height: 1.55; color: #000; margin: 0; text-align: justify; }
+h1, h2, h3 { font-family: "DejaVu Serif","Noto Sans CJK TC",sans-serif; }
+header.cover { margin: 0 0 2mm; padding-bottom: 1mm; border-bottom: 1pt solid #000; }
+h1 { font-size: 14pt; margin: 0; } h1 small { font-size: 9pt; font-weight: normal; }
+.cover p { margin: 0; text-indent: 0; font-size: 8pt; line-height: 1.4; }
+.cover .src { color: #444; font-size: 7pt; }
+p { margin: 0 0 .3em; orphans: 2; widows: 2; }
+p.i { text-indent: 2em; } p.h { text-indent: 0; }
+p.xref { font-size: 7pt; color: #444; text-indent: 0; margin-bottom: .2em; }
+
+/* 對照表 */
+table.par { width: 100%; border-collapse: collapse; table-layout: fixed; }
+table.par thead { display: table-header-group; }
+table.par th { font-size: 8.5pt; text-align: left; border-bottom: .8pt solid #000; padding: 0 0 1mm; font-family: "Noto Sans CJK TC"; }
+table.par th:first-child, table.par td:first-child { padding-right: 2.5mm; border-right: .4pt solid #888; }
+table.par th:last-child, table.par td:last-child { padding-left: 2.5mm; }
+table.par td { vertical-align: top; padding-top: 0; padding-bottom: 1.2mm; }
+table.par tr { break-inside: auto; }
+table.par tbody tr + tr td { border-top: .3pt dotted #aaa; padding-top: 1mm; }
+
+/* 頁尾註 */
+.fn { float: footnote; footnote-display: block; font-size: 7pt; line-height: 1.35; text-align: left; text-indent: 0; font-weight: normal; }
+::footnote-call { content: counter(footnote); font-size: 6pt; font-weight: bold; vertical-align: super; line-height: 0; font-family: "DejaVu Sans"; }
+::footnote-marker { content: counter(footnote) ". "; font-weight: bold; }
+
+section.sutra { margin-top: 3mm; }
+h2 { font-size: 10.5pt; margin: 0; border-bottom: .5pt solid #000; padding-bottom: 0; }
+p.sub { font-size: 7.5pt; color: #333; margin: .1em 0 .4em; text-indent: 0; }
+section.rest { font-size: 7.5pt; text-align: left; margin-top: 2mm; }
+section.rest h3 { font-size: 8.5pt; margin: 0; }
+section.pali { break-before: page; font-size: 8pt; line-height: 1.45; text-align: left; column-count: 2; column-gap: 6mm; }
+section.pali h2, section.pali p.sub { column-span: all; }
+section.pali p { margin-bottom: .35em; }
+@media screen { body { max-width: 200mm; margin: 0 auto; padding: 6mm; } }

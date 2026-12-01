@@ -2,7 +2,7 @@
 """把 agama.buddhason.org 的 MA100 頁面轉成適合 A4 列印的 HTML / PDF。
 
 用法:  python3 build.py [MA100] [--pdf]
-需要:  python3, beautifulsoup4, lxml, curl;  --pdf 另需 node + playwright(chromium)
+需要:  python3, beautifulsoup4, lxml, curl;  --pdf 另需 weasyprint(>=62, 頁尾註)
 """
 import re, subprocess, sys
 from pathlib import Path
@@ -43,6 +43,7 @@ def clean(el):
 
 
 comp = {}
+used_comp = set()
 for sp in soup.select("div.comp span[id^=note]"):
     comp[int(sp["id"][4:])] = clean(sp)
 
@@ -55,12 +56,9 @@ def render_line(line_html, notes):
         if not m:
             a.unwrap(); continue
         kind, n = m.group(1), int(m.group(2))
-        if kind == "note":
-            seq = notes.setdefault(n, len(notes) + 1)
-            mark = f"<sup class=n>{seq}</sup>"
-        else:
-            mark = f"<sup class=c>比{n}</sup>"
-        a.replace_with(BeautifulSoup(a.get_text() + mark, "html.parser"))
+        txt = global_note(n) if kind == "note" else comp.get(n, "")
+        used_comp.add(n) if kind == "local" else None
+        a.replace_with(BeautifulSoup(a.get_text() + f'<span class="fn" data-g="{kind[0]}{n}">{txt}</span>', "html.parser"))
     body = s.body.decode_contents() if s.body else s.decode_contents()
     return body.strip()
 
@@ -96,30 +94,90 @@ heads = [x.get_text() for x in soup.select("div#north span.agama, div#north span
 page_title = soup.title.get_text()
 
 
+# 比對註 4（sukhavihāritaro）內文沒有連結：掛在南傳「更有樂住處」第一次出現處
+done = False
+for st in sutras:
+    if st["cls"] != "nikaya" or 4 not in comp:
+        continue
+    for i, (ind, p) in enumerate(st["paras"]):
+        if not done and "更有樂住處" in p:
+            st["paras"][i] = (ind, p.replace("更有樂住處", f'更有樂住處<span class="fn">{comp[4]}</span>', 1))
+            used_comp.add(4); done = True
+rest = [k for k in sorted(comp) if k not in used_comp]
+
+# 段落對照表：(MA段範圍, MN段範圍, MA旁註, MN旁註)；範圍為含頭含尾的段落索引(0起算)
+# 依內容人工對應。兩經順序並非全然一致，不一致處以交叉指引標示，不重排南傳順序。
+ALIGN = {"MA100": [
+    ((0, 2), (0, 2), "", ""),
+    ((3, 3), (3, 3), "", ""),
+    ((4, 5), (4, 4), "", ""),
+    ((6, 8), (5, 7), "（北傳此處為請法，南傳無）", "（此段北傳對應在後：MA「欲無樂…我知如真」一段）"),
+    ((9, 9), (8, 8), "", ""),
+    ((10, 10), (9, 11), "", ""),
+    ((11, 12), (12, 12), "", ""),
+    ((13, 13), (13, 13), "", ""),
+    ((14, 14), (14, 14), "", ""),
+    ((15, 15), (15, 15), "", ""),
+    ((16, 17), (16, 16), "", ""),
+    ((18, 18), None, "", "（南傳此義見前：MN 5–7）"),
+    ((19, 19), (17, 17), "", ""),
+    ((20, 20), (18, 18), "", ""),
+    ((21, 21), (19, 25), "", ""),
+    ((22, 22), (26, 26), "", ""),
+    ((23, 23), (27, 28), "", ""),
+]}
+
+
+def cell(s, rng, note):
+    h = []
+    if note:
+        h.append(f'<p class="xref">{note}</p>')
+    if rng:
+        for ind, p in s["paras"][rng[0]:rng[1] + 1]:
+            h.append(f'<p class="{"i" if ind else "h"}">{p}</p>')
+    return "".join(h)
+
+
+def dedupe(right, left):
+    """同一列左欄已有的註釋，右欄不再重複(兩經常引用同一名相註)"""
+    seen = set(re.findall(r'data-g="([nl]\d+)"', left))
+    return re.sub(r'<span class="fn" data-g="([nl]\d+)">.*?</span>',
+                  lambda m: "" if m.group(1) in seen else m.group(0), right, flags=re.S)
+
+
+def parallel_html(ma, mn, rows):
+    h = [f'<table class="par"><thead><tr><th>北傳　{ma["title"]}</th><th>南傳　{mn["title"]}</th></tr></thead><tbody>']
+    for lr, rr, ln, rn in rows:
+        L = cell(ma, lr, ln)
+        h.append(f'<tr><td>{L}</td><td>{dedupe(cell(mn, rr, rn), L)}</td></tr>')
+    h.append("</tbody></table>")
+    return "\n".join(h)
+
+
 def sutra_html(s):
     h = [f'<section class="sutra {s["cls"]}">',
          f'<h2>{s["title"]}</h2><p class="sub">{s["sub"]}</p>']
     for indent, p in s["paras"]:
         h.append(f'<p class="{"i" if indent else "h"}">{p}</p>')
-    if s["notes"]:
-        h.append('<div class="notes"><h3>註釋</h3><ol>')
-        for gid, seq in sorted(s["notes"].items(), key=lambda kv: kv[1]):
-            h.append(f'<li value="{seq}">{global_note(gid)}</li>')
-        h.append("</ol></div>")
     h.append("</section>")
     return "\n".join(h)
 
 
-body = [f'<header class="cover"><h1>{page_title}</h1>'
-        f'<p>{" ／ ".join(heads)}</p><p class="subj">關涉主題：{subject.replace("關涉主題：", "")}</p>'
-        f'<p class="src">來源：莊春江工作室 {BASE}/MA/{SID}.htm　‧　版式重排僅供個人閱讀列印</p></header>']
-for s in sutras:
-    body.append(sutra_html(s))
-if comp:
-    body.append('<section class="sutra comp"><h2>南北傳經文比對</h2><p class="sub">(莊春江作)　　內文以「比１」「比２」…標示</p><ol class="cmp">')
-    for k in sorted(comp):
-        body.append(f'<li value="{k}">{comp[k]}</li>')
-    body.append("</ol></section>")
+body = [f'<header class="cover"><h1>{page_title}　<small>南北傳逐段對讀</small></h1>'
+        f'<p>{" ／ ".join(heads)}　｜　關涉主題：{subject.replace("關涉主題：", "")}</p>'
+        f'<p class="src">來源：莊春江工作室 {BASE}/MA/{SID}.htm　‧　版式重排僅供個人閱讀列印　‧　左右對應為人工依內容分組，非逐字對齊</p></header>']
+ma = next(x for x in sutras if x["cls"] == "agama" and "中阿含" in x["title"])
+mn = next((x for x in sutras if x["cls"] == "nikaya"), None)
+ea = [x for x in sutras if x is not ma and x["cls"] == "agama"]
+if mn and SID in ALIGN:
+    body.append(parallel_html(ma, mn, ALIGN[SID]))
+    for x in ea:
+        body.append(sutra_html(x))
+else:
+    for x in sutras:
+        body.append(sutra_html(x))
+if rest:
+    body.append('<section class="rest"><h3>南北傳比對（補充）</h3>' + "".join(f"<p>{comp[k]}</p>" for k in rest) + "</section>")
 if pali:
     body.append('<section class="sutra pali"><h2>巴利語經文</h2><p class="sub">(台灣嘉義法雨道場流通的 word 版本)</p>')
     for line in split_lines(pali)[1:]:
@@ -134,6 +192,6 @@ html = f'<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>
 print("wrote", OUT / f"{SID}_A4.html")
 
 if "--pdf" in sys.argv:
-    subprocess.run(["node", str(ROOT / "render_pdf.js"), str(OUT / f"{SID}_A4.html"),
-                    str(OUT / f"{SID}_A4.pdf"), page_title], check=True)
+    from weasyprint import HTML
+    HTML(str(OUT / f"{SID}_A4.html")).write_pdf(str(OUT / f"{SID}_A4.pdf"))
     print("wrote", OUT / f"{SID}_A4.pdf")
