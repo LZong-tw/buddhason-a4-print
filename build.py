@@ -167,7 +167,7 @@ def parallel_html(ma, mn, rows):
         h.append(f'<tr class="t"><td class="rn">{i}</td><td>{L}</td><td>{R}</td></tr>')
         if notes:
             items = "".join(f'<li><b>{n}.</b> {t}</li>' for n, t in notes)
-            h.append(f'<tr class="nt"><td></td><td colspan="2"><ul>{items}</ul></td></tr>')
+            h.append(f'<tr class="nt"><td></td><td colspan="2"><div class="nl">註釋</div><ul>{items}</ul></td></tr>')
     h.append("</tbody></table>")
     return "\n".join(h)
 

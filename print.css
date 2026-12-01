@@ -56,3 +56,9 @@ table.par td:nth-child(2), table.par th:nth-child(2) { padding-right: 2.5mm; bor
 table.par tr.nt td:nth-child(2) { border-right: 0; padding-right: 0; }
 table.par tr.nt td:first-child { border-right: 0; padding: 0; border-top: 0; }
 table.par tr.nt td:last-child { padding-left: 0; }
+/* 註釋區：淺灰底 + 無襯線字 + 標籤，與經文明顯區隔 */
+table.par tr.nt td:last-child { background: #e8e8e8; padding: 1mm 2mm 1.2mm !important; border-top: .8pt solid #000; border-bottom: .3pt solid #888; }
+table.par tr.nt ul { font-family: "Noto Sans CJK TC","DejaVu Sans",sans-serif; font-size: 8.8pt; line-height: 1.38; color: #111; }
+table.par tr.nt .nl { font: bold 7.5pt "Noto Sans CJK TC"; letter-spacing: .15em; color: #fff; background: #444; display: inline-block; padding: 0 1.5mm; margin-bottom: .8mm; }
+table.par tr.nt li b { font-family: "DejaVu Sans"; }
+table.par tbody tr.nt + tr.t td { border-top: 0; padding-top: 1.5mm; }
