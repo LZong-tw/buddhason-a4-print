@@ -23,8 +23,8 @@ OUT.mkdir(exist_ok=True)
 F = fetcher.Fetcher(CACHE)
 
 
-def fetch(url, name):
-    return F.get(url, name)
+def fetch(url, name, expect=None):
+    return F.get(url, name, expect=expect)
 
 
 if "--plan" in sys.argv:
@@ -43,7 +43,7 @@ if "--plan" in sys.argv:
     sys.exit(0)
 
 
-page = fetch(fetcher.page_url(SID), f"{SID}.htm")
+page = fetch(fetcher.page_url(SID), f"{SID}.htm", expect='id="center"')   # 經文頁必有 #center；否則視為非預期內容
 soup = BeautifulSoup(page, "lxml")
 _notes_files = {}
 
@@ -51,7 +51,7 @@ _notes_files = {}
 def global_note(n):
     f = n // 100
     if f not in _notes_files:
-        _notes_files[f] = BeautifulSoup(fetch(f"{BASE}/note/note{f}.htm", f"note{f}.htm"), "lxml")
+        _notes_files[f] = BeautifulSoup(fetch(f"{BASE}/note/note{f}.htm", f"note{f}.htm", expect="id=div"), "lxml")
     el = _notes_files[f].find(id=f"div{n}")
     return clean(el) if el else f"(註 {n} 取不到)"
 

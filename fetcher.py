@@ -25,6 +25,15 @@ def page_url(sid):
     return f"{BASE}/{sid[:2]}/{sid}.htm"
 
 
+CHALLENGE_MARKS = ("One moment, please", "Bot Verification", "recaptcha", "Just a moment", "cf-challenge", "captcha")
+
+
+def looks_like_challenge(txt):
+    """站方的機器人驗證頁（Cloudflare 或 reCAPTCHA）。比對前 4000 字，標記不分大小寫。"""
+    head = txt[:4000].lower()
+    return any(m.lower() in head for m in CHALLENGE_MARKS)
+
+
 class Fetcher:
     def __init__(self, cache: Path):
         self.cache = cache
@@ -44,7 +53,7 @@ class Fetcher:
                 self._delay = int(m.group(1))
         return self._delay
 
-    def _get(self, url, name, wait=None):
+    def _get(self, url, name, wait=None, expect=None):
         p = self.cache / name
         if p.exists():
             return p.read_text(encoding="utf-8-sig", errors="replace")
@@ -61,11 +70,16 @@ class Fetcher:
             p.unlink(missing_ok=True)
             sys.exit(f"抓取失敗：{url}\n{r.stderr.strip()}\n(經號是否存在？或站方暫時無法回應，請稍後再試)")
         txt = p.read_text(encoding="utf-8-sig", errors="replace")
-        if "One moment, please" in txt[:2000]:
+        if looks_like_challenge(txt):
             p.unlink(missing_ok=True)
             sys.exit(f"站方回應了機器人驗證頁而非內容：{url}\n"
-                     "可能是經號不存在，或請求過於頻繁。本工具不繞過驗證；請確認經號、等一段時間後再試。")
+                     "本工具不繞過驗證，也不會重試。可能是請求過於頻繁或站方暫時啟用驗證；請等一段時間後再試，"
+                     "或自行用瀏覽器開啟該頁、另存成 cache/ 底下的同名 .htm（人工通過驗證取得，工具會直接使用）。")
+        if expect and expect not in txt:
+            p.unlink(missing_ok=True)
+            sys.exit(f"回應內容不像預期（缺少 {expect!r}），已丟棄、不快取：{url}\n"
+                     "可能是未識別的驗證頁、錯誤頁，或站方改版。")
         return txt
 
-    def get(self, url, name):
-        return self._get(url, name)
+    def get(self, url, name, expect=None):
+        return self._get(url, name, expect=expect)
