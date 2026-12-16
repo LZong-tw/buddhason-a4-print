@@ -394,6 +394,7 @@ print("wrote", OUT / f"{SID}_A4.html")
 if "--tex" in sys.argv and not mn:
     # 沒有南傳對應的頁面：單欄，頁尾註照常
     import texout
+    (OUT / f"{SID}_A4_tex.aux").unlink(missing_ok=True)  # 舊版 .aux 的格式可能不同，會讓 xelatex 失敗
     (OUT / f"{SID}_A4_tex.tex").write_text(
         texout.render_single(sutras, dict(title=page_title, sub="依序排版", footer=page_title, license=LICENSE_LINE,
                                           head=" ／ ".join(heads) + HEAD_SUBJ)), encoding="utf-8")
@@ -408,39 +409,186 @@ elif "--tex" in sys.argv:
     pl = [BeautifulSoup(l, "lxml").get_text().replace("\u3000", " ").strip() for l in split_lines(pali)[1:]] if pali else []
     meta = dict(title=page_title, sub=("自動近似對齊" if AUTO else "南北傳逐段對讀"), footer=page_title, license=LICENSE_LINE,
                 head=" ／ ".join(heads) + HEAD_SUBJ)
-    # 分頁對齊：編譯後從 .aux 讀每列左右欄起點頁碼；不同頁的列，下次編譯在該列前讓兩欄一起換頁，
-    # 直到沒有錯位（只增不減，最多 5 輪；結果只取決於輸入，可重現）。
-    breaks = set()
-    (OUT / f"{SID}_A4_tex.aux").unlink(missing_ok=True)  # 舊版 .aux 的格式可能不同
-    for _ in range(5):
-        (OUT / f"{SID}_A4_tex.tex").write_text(
-            texout.render(ma, mn, ALIGN_ROWS, ea, [t for t in pl if t], meta, cp, dedupe, breaks), encoding="utf-8")
-        for _ in range(2):
-            r = subprocess.run(["xelatex", "-interaction=nonstopmode", "-halt-on-error", f"{SID}_A4_tex.tex"],
-                               cwd=OUT, capture_output=True, text=True)
+    TEXF = f"{SID}_A4_tex"
+    (OUT / f"{TEXF}.aux").unlink(missing_ok=True)  # 舊版 .aux 的格式可能不同
+    BALANCE = "--no-balance" not in sys.argv
+
+    def compile_tex(breaks, place):
+        """寫出 .tex 並編譯一次；回傳 (returncode, stdout, 版面資訊)。版面資訊來自 .aux 的標記。"""
+        tex, N = texout.render(ma, mn, ALIGN_ROWS, ea, [t for t in pl if t], meta, cp, dedupe, breaks, place)
+        (OUT / f"{TEXF}.tex").write_text(tex, encoding="utf-8")
+        r = subprocess.run(["xelatex", "-interaction=nonstopmode", "-halt-on-error", f"{TEXF}.tex"],
+                           cwd=OUT, capture_output=True, text=True)
         if r.returncode:
-            break
-        aux = (OUT / f"{SID}_A4_tex.aux").read_text(encoding="utf-8", errors="replace")
-        start = {}
-        for i, side, pg in re.findall(r"\\RM\{(\d+)\}\{([LR])\}\{(\d+)\}", aux):
+            return r.returncode, r.stdout, None
+        aux = (OUT / f"{TEXF}.aux").read_text(encoding="utf-8", errors="replace")
+        pt = lambda sp: int(sp) / 65536
+        start, pos, end = {}, {}, {}
+        for i, side, pg, y in re.findall(r"\\RM\{(\d+)\}\{([LR])\}\{(\d+)\}\{(\d+)\}", aux):
             start.setdefault(int(i), {})[side] = int(pg)
-        bad = {i for i, v in start.items() if len(v) == 2 and v["L"] != v["R"]}
-        if not bad:
+            pos[(int(i), side)] = (int(pg), pt(y))
+        for i, side, pg, y in re.findall(r"\\RE\{(\d+)\}\{([LR])\}\{(\d+)\}\{(\d+)\}", aux):
+            end[(int(i), side)] = (int(pg), pt(y))
+        fm = {int(k): int(p) for k, p in re.findall(r"\\FM\{(\d+)\}\{(\d+)\}", aux)}
+        ft = {int(k): int(p) for k, p, _ in re.findall(r"\\FT\{(\d+)\}\{(\d+)\}\{(\d+)\}", aux)}
+        fty = {int(k): pt(y) for k, _, y in re.findall(r"\\FT\{(\d+)\}\{(\d+)\}\{(\d+)\}", aux)}
+        pe = re.search(r"\\PE\{(\d+)\}\{(\d+)\}", aux)
+        return 0, r.stdout, dict(pe=(int(pe.group(1)), pt(pe.group(2))), start=start, pos=pos, end=end, fm=fm, ft=ft, fty=fty, N=N)
+
+    YTOP, YBOT, PAGE = 845.05 - 9 * 2.84528, 13 * 2.84528, 600.0     # 版心上下緣（自頁底起算, pt）；PAGE＝「還有一整頁以上」的代表值
+
+    other = {"L": "R", "R": "L"}
+
+    def page_notes(p, A, place):
+        N, start, fm = A["N"], A["start"], A["fm"]
+        ok_row = lambda r: len(set(start.get(r, {}).values())) == 1
+        on_p = [n for n, (r, c, _) in N.info.items() if c in "LR" and fm.get(n) == p and ok_row(r)]
+        side = lambda n: other[N.info[n][1]] if n in place else N.info[n][1]
+        return on_p, side, {n: texout.note_height(N.text[n]) for n in on_p}
+
+    def pick(p, A, place, pinned, src, amount):
+        """從 src 欄挑註文搬到同頁另一欄，總量不超過 amount/2 左右；回傳 {註號: 掛載位置}"""
+        N, start = A["N"], A["start"]
+        on_p, side, h = page_notes(p, A, place)
+        dst = other[src]
+        # 另一欄在這一頁可掛載的位置（依文件順序）：列起點、該欄自己的註
+        anchors = [(r, 0, 0, ("rm", (r, dst))) for r, v in start.items() if v.get(dst) == p and len(set(v.values())) == 1]
+        anchors += [(N.info[n][0], 1, n, ("note", n)) for n in on_p if N.info[n][1] == dst and n not in place]
+        anchors.sort()
+        if not anchors:
+            return {}
+        cands = sorted((n for n in on_p if N.info[n][1] == src and n not in place and n not in pinned), reverse=(src == "L"))
+        mv, rem = {}, amount
+        for n in cands:
+            if h[n] >= rem:                       # 搬了反而超過
+                continue
+            r = N.info[n][0]
+            # 讓每欄的註釋區維持註號遞增：插在「第一個號碼比它大的位置」之前，否則接在最後
+            later = [a for a in anchors if (a[0] >= r if src == "L" else a[0] > r)]
+            kind, key = (later[0] if later else anchors[-1])[3]
+            if kind == "note":
+                kind = "before" if later else "after"
+            mv[n] = (kind, key)
+            rem -= 2 * h[n]
+        return mv
+
+    def by_lag(p, A, place, pinned):
+        """提案一：拉齊兩欄在頁底的進度。每欄算「落後量」——該欄的格子跨到下一頁→還剩多少沒排（正值）；
+        格子已在本頁結束→頁底還空多少（負值）。落後較多的那欄把註文讓給另一欄。"""
+        pos, end = A["pos"], A["end"]
+        on_p, side, h = page_notes(p, A, place)
+
+        def lag(s):
+            cells = [r for (r, ss), (pg, _) in pos.items() if ss == s and pg <= p and (r, s) in end]
+            if not cells:
+                return 0.0
+            epg, ey = end[(max(cells), s)]
+            if epg > p:
+                return (epg - p - 1) * PAGE + (YTOP - ey)
+            notes = [A["fty"][n] for n in on_p if side(n) == s and n in A["fty"]]
+            bottom = (max(notes) + 9 + 16.3) if notes else YBOT
+            return -max((ey if epg == p else YTOP) - bottom, 0.0)
+
+        diff = lag("L") - lag("R")
+        return pick(p, A, place, pinned, "L" if diff > 0 else "R", abs(diff)) if abs(diff) >= 52 else {}
+
+    def by_notes(p, A, place, pinned):
+        """提案二：拉齊兩欄在這一頁的註釋量。"""
+        on_p, side, h = page_notes(p, A, place)
+        diff = sum(h[n] for n in on_p if side(n) == "L") - sum(h[n] for n in on_p if side(n) == "R")
+        return pick(p, A, place, pinned, "L" if diff > 0 else "R", abs(diff)) if abs(diff) >= 26 else {}
+
+    def by_lead(p, st):
+        """提案三：某列因為第一行帶的註放不下而被整列推到下一頁時，把那一格開頭幾條註文改掛到另一欄的列起點。"""
+        A, mv = st["A"], {}
+        for i, s in st["pushed"].items():
+            if i in st["breaks"] and A["start"][i].get(s) == p + 1 and other[s] in A["start"][i]:
+                for n, (r, c, off) in A["N"].info.items():
+                    if (r, c) == (i, s) and off <= 46 and n not in st["place"] and n not in st["pinned"]:
+                        mv[n] = ("rm", (i, other[s]))
+        return mv
+
+    def settle(place, breaks, pinned, pushed):
+        """編譯到穩定：註文沒落在註號那頁的搬移一律撤回（且不再搬）；左右起點不同頁的列，在其前讓兩欄一起換頁。"""
+        place, breaks, pinned, pushed = dict(place), set(breaks), set(pinned), dict(pushed)
+        for _ in range(40):
+            rc, out, A = compile_tex(breaks, place)
+            if rc:
+                return dict(rc=rc, out=out, ok=False)
+            off = [n for n in place if A["fm"].get(n) != A["ft"].get(n)]
+            if off:
+                for n in off:
+                    del place[n]
+                pinned |= set(off)
+                continue
+            bad = sorted(i for i, v in A["start"].items() if len(v) == 2 and v["L"] != v["R"])
+            if bad:
+                breaks.add(bad[0])
+                pushed[bad[0]] = max(A["start"][bad[0]], key=A["start"][bad[0]].get)
+                continue
             break
-        breaks |= bad
-    print("wrote", OUT / f"{SID}_A4_tex.pdf" if r.returncode == 0 else "xelatex 失敗，見 output/*.log")
-    if r.returncode:
-        print(r.stdout[-1500:])
+        epg, ey = A["pe"]                     # 對照區結束的位置（含最後一頁的註釋）
+        fm, ft = A["fm"], A["ft"]
+        ok = not bad and not off and all(ft.get(k) == fm[k] for k in fm) and len(fm) == len(ft) == len(A["N"].text)
+        return dict(rc=0, out=out, A=A, place=place, breaks=breaks, pinned=pinned, pushed=pushed, ok=ok,
+                    length=epg - 1 + (YTOP - ey) / (YTOP - YBOT))
+
+    # 版面迴圈（結果只取決於輸入，可重現）。
+    #   先求不搬註文的版面（只做分頁對齊）。再逐頁試幾種「把註文改放同頁另一欄」的提案，
+    #   每個提案都實際編譯整份文件；只有驗證通過、而且對照區總長確實變短時才採用——所以不會比不搬更長。
+    base = settle({}, set(), set(), {})
+    cur, base_len = base, base.get("length")
+    if base["rc"] == 0 and BALANCE:
+        finals = []
+        for neutral in (False, True):       # 兩種採用標準各跑一遍，取對照區較短的（一樣短就取搬得少的）
+            cur = base
+            p = 1
+            while p <= cur["A"]["pe"][0]:
+                A, best, tried = cur["A"], cur, []
+                props = [by_lag(p, A, cur["place"], cur["pinned"]), by_notes(p, A, cur["place"], cur["pinned"]), by_lead(p, cur)]
+                props.append({**props[0], **props[2]})
+                for mv in props:
+                    if not mv or mv in tried:
+                        continue
+                    tried.append(mv)
+                    keep = {i for i in cur["breaks"] if min(A["start"][i].values()) <= p}
+                    t = settle({**cur["place"], **mv}, keep, cur["pinned"], cur["pushed"])
+                    if "--trace" in sys.argv:
+                        print(f"  [{'寬' if neutral else '嚴'} 第 {p} 頁] 提案 {sorted(mv)} → 長度 {t.get('length', 0):.3f}（目前 {best['length']:.3f}）{'' if t['ok'] else ' 驗證不過'}", file=sys.stderr)
+                    # 嚴：整份對照區確實變短才採用。寬：沒有變長也採用（後面的頁可能因此受益）。
+                    if t["ok"] and (t["length"] < best["length"] - 0.02 or (neutral and best is cur and t["length"] <= cur["length"] + 0.002)):
+                        best = t
+                cur = best
+                p += 1
+            finals.append(cur)
+        cur = min(finals, key=lambda t: (round(t["length"], 2), len(t["place"])))
+    rc, out = cur["rc"], cur["out"]
+    if rc == 0:
+        breaks, place = cur["breaks"], cur["place"]
+        rc, out, A = compile_tex(breaks, place)      # 定稿再編譯兩次：頁尾的總頁數要正確（版面不變）
+        rc, out, A = compile_tex(breaks, place)
+    print("wrote", OUT / f"{TEXF}.pdf" if rc == 0 else "xelatex 失敗，見 output/*.log")
+    if rc:
+        print(out[-1500:])
     else:
         if breaks:
             print("分頁對齊：在第", ", ".join(map(str, sorted(breaks))), "列前換頁")
+        if place:
+            print(f"註釋平衡：{len(place)} 條註文改放在同頁另一欄（註號不動）；對照區長度 {base_len:.2f} → {cur['length']:.2f} 頁")
+        bad = sorted(i for i, v in A["start"].items() if len(v) == 2 and v["L"] != v["R"])
         if bad:
-            print("警告[分頁]：第", ", ".join(map(str, sorted(bad))), "列左右欄起點仍不同頁")
-        fm = dict(re.findall(r"\\FM\{(\d+)\}\{(\d+)\}", aux))
-        ft = dict(re.findall(r"\\FT\{(\d+)\}\{(\d+)\}", aux))
-        off = [k for k in fm if ft.get(k) != fm[k]]
-        if off:
-            print(f"警告[註釋]：{len(off)} 條註文不在註號那一頁（或遺失）")
+            print("警告[分頁]：第", ", ".join(map(str, bad)), "列左右欄起點仍不同頁")
+        fm, ft = A["fm"], A["ft"]
+        off = [k for k in fm if ft.get(k) != fm[k]] + [k for k in ft if k not in fm]
+        if off or len(fm) != len(A["N"].text):
+            print(f"警告[註釋]：{len(off)} 條註文不在註號那一頁；應有 {len(A['N'].text)} 條註，實得註號 {len(fm)}、註文 {len(ft)}")
+        log = (OUT / f"{TEXF}.log").read_text(encoding="utf-8", errors="replace")
+        miss = sorted(set(re.findall(r"Missing character: There is no (\S+) \((U\+[0-9A-F]+)\) in font ([^/:;]+)", log)))
+        for ch, cp_, font in miss:
+            print(f"警告[缺字]：{font.strip()} 沒有「{ch}」（{cp_}），成品中這個字是空的")
+        nover = len(re.findall(r"Overfull \\[hv]box", log))
+        if nover:
+            print(f"警告[版面]：{nover} 個 Overfull（文字超出欄寬或頁高），見 {TEXF}.log")
 
 if "--pdf" in sys.argv:
     from weasyprint import HTML

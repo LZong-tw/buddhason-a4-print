@@ -13,7 +13,7 @@
 ```bash
 pip install -r requirements.txt
 python3 build.py MA101 --plan          # 先估算需要幾次網路請求（不發出請求）
-python3 build.py MA101 --tex           # LaTeX 版 → output/MA101_A4_tex.pdf
+python3 build.py MA101 --tex           # LaTeX 版 → output/MA101_A4_tex.pdf（註釋較多的長經要編譯數十次，約 1～3 分鐘）
 python3 build.py MA101 --pdf           # WeasyPrint 版 → output/MA101_A4.pdf
 python3 build.py MA101 --list          # 列出段落索引（寫對照表時用）
 ```
@@ -24,12 +24,12 @@ python3 build.py MA101 --list          # 列出段落索引（寫對照表時用
 
 | | `--tex`（LaTeX paracol，**推薦**） | `--pdf`（WeasyPrint） |
 |---|---|---|
-| 註釋位置 | **真正的頁尾註**，在各自那一欄的頁底 | 每列對照之後的灰底註釋區 |
+| 註釋位置 | **真正的頁尾註**，在註號那一頁的頁底（左欄或右欄） | 每列對照之後的灰底註釋區 |
 | 中文字型 | Noto Serif CJK（明體） | Noto Sans CJK（黑體） |
 | 依賴 | xelatex、paracol、xeCJK（數百 MB） | `pip install weasyprint` |
 
 ```bash
-apt install texlive-xetex texlive-latex-extra texlive-lang-chinese texlive-lang-cjk fonts-noto-cjk
+apt install texlive-xetex texlive-latex-extra texlive-lang-chinese texlive-lang-cjk fonts-noto-cjk fonts-hanazono   # fonts-hanazono 供罕用字（如 U+23624「𣘤」）使用，沒裝則該字缺字、建置會警告
 ```
 
 WeasyPrint 無法在表格儲存格內做頁尾註（含註釋的列會被整列推到下一頁而留下大片空白），所以改為列後註；代價是跨頁的長列，註釋要到該列結束處才出現。調整字級：改 `print.css` 的 `html { font-size }`（正文）與 `.fn { font-size }`（註釋）。
@@ -56,9 +56,10 @@ WeasyPrint 無法在表格儲存格內做頁尾註（含註釋的列會被整列
 ## 限制
 
 - 註釋含大量菩提比丘、智髻比丘英譯對照，頁尾註偏多，可略讀。
-- 註號：LaTeX 版為每欄各自編號；WeasyPrint 版為全文連續編號。
+- 註號：兩個後端都是全文連續編號。LaTeX 版的註文一定在註號那一頁的頁底，但**不一定在同一欄**：某一欄的註釋太多、另一欄頁底有空位時，建置程式會把幾條註文改放到同頁另一欄（註號不動），以減少留白與頁數；封面有一行說明。只有實際編譯後對照區確實沒變長、且每條註文都與註號同頁時才採用；`--no-balance` 可關閉。
 - 一欄比另一欄短時，另一欄會等它，頁面內有空洞（逐段對讀本身的代價）。
-- LaTeX 版在建置時會檢查：每列左右欄是否起點同頁（錯位的列自動在前面換頁）、註釋是否與註號同頁，並在有問題時警告。為了對齊，換頁處會在其中一欄留下空白。
+- LaTeX 版在建置時會檢查：每列左右欄是否起點同頁（錯位的列自動在前面換頁）、註釋是否與註號同頁、有無缺字與 Overfull，並在有問題時警告。為了對齊，換頁處會在其中一欄留下空白。
+- 成品的版面可用 `python3 tools/layout_qa.py`（另需 `pip install pdfplumber`）檢查：留白、對齊、註釋同頁、文字是否超出版心或蓋到頁碼；加 `--montage <目錄>` 產生拼貼圖供目視。
 
 ## 列印設定
 

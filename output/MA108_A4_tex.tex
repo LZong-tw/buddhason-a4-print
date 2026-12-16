@@ -5,6 +5,7 @@
 \usepackage{xeCJK}
 \usepackage{paracol}
 \usepackage{multicol}
+\usepackage{needspace}
 \usepackage{xcolor}
 \usepackage{fancyhdr}
 \usepackage{lastpage}
@@ -13,6 +14,11 @@
 \setCJKmainfont{Noto Serif CJK TC}
 \setCJKsansfont{Noto Sans CJK TC}
 \xeCJKsetup{AutoFallBack=true}
+% 罕用字（CJK 擴展 B 區，如 MA104 的「𣘤」U+23624）主字型沒有時，退而使用花園明朝 B（fonts-hanazono）；
+% 系統沒裝就略過，缺字會在建置時以「警告[缺字]」提示。
+\IfFontExistsTF{HanaMinB}{\setCJKfallbackfamilyfont{\CJKrmdefault}{HanaMinB}}{}
+% 圈號數字 ①–⑳、㉑–㊿ 交給中文字型：DejaVu 只有 ①–⑩，⑪ 以後會變成空白（缺字）
+\xeCJKDeclareCharClass{CJK}{"2460 -> "2473, "3251 -> "325F, "32B1 -> "32BF}
 \linespread{1.25}
 \setlength{\parindent}{2em}
 \setlength{\parskip}{0.2em}
@@ -27,20 +33,27 @@
 % 註釋區可用到整欄高（LaTeX 預設上限 8in）。超過上限的註會被延到後頁，
 % paracol 再把延後的註放進另一欄／前一頁——實測 MA102～105 共 38 條註文不在註號那頁。
 \dimen\footins=\textheight
-\renewcommand{\footnoterule}{\vspace*{1mm}\hrule width\columnwidth height .6pt\vspace*{1mm}}
+% 註釋線本身必須不佔高度（LaTeX 的假設）；原本的 1mm＋線＋1mm 沒被算進版面，欄底會超出版心約 2～6pt。
+% 改把這 6.29pt 併入 \skip\footins，外觀相同，但 TeX 會把它算進去。
+\setlength{\skip\footins}{16.29pt plus 4pt minus 2pt}
+\renewcommand{\footnoterule}{\kern-3.445pt\hrule width\columnwidth height .6pt\kern2.845pt}
 \footnotelayout{c}
 % 版面自檢：列起點與註號／註文所在頁寫入 .aux（build.py 讀取，用來對齊分頁並檢查註釋是否同頁）
-\newcommand{\RM}[3]{}\newcommand{\FM}[2]{}\newcommand{\FT}[2]{}
-\newcount\fnk
+\newcommand{\RM}[4]{}\newcommand{\RE}[4]{}\newcommand{\PE}[2]{}\newcommand{\FM}[2]{}\newcommand{\FT}[3]{}
 \makeatletter
-\newcommand{\rowmark}[2]{\write\@auxout{\string\RM{#1}{#2}{\thepage}}}
-\renewcommand\@makefnmark{\hbox{\global\advance\fnk\@ne
-  \edef\x{\write\@auxout{\string\FM{\the\fnk}{\noexpand\thepage}}}\x\@textsuperscript{\normalfont\@thefnmark}}}
+\newcommand{\rowmark}[2]{\pdfsavepos\write\@auxout{\string\RM{#1}{#2}{\thepage}{\the\pdflastypos}}}
+\newcommand{\paraend}{\pdfsavepos\write\@auxout{\string\PE{\thepage}{\the\pdflastypos}}}
+\newcommand{\rowend}[2]{\pdfsavepos\write\@auxout{\string\RE{#1}{#2}{\thepage}{\the\pdflastypos}}}
+\renewcommand\@makefnmark{\hbox{%
+  \edef\x{\write\@auxout{\string\FM{\@thefnmark}{\noexpand\thepage}}}\x\@textsuperscript{\normalfont\@thefnmark}}}
 \renewcommand\@makefntext[1]{\sffamily\footnotesize\noindent
-  \edef\x{\write\@auxout{\string\FT{\the\fnk}{\noexpand\thepage}}}\x\hbox{\@textsuperscript{\normalfont\@thefnmark}}\,#1}
+  \pdfsavepos\edef\x{\write\@auxout{\string\FT{\@thefnmark}{\noexpand\thepage}{\noexpand\the\pdflastypos}}}\x\hbox{\@textsuperscript{\normalfont\@thefnmark}}\,#1}
+% 註號全文連續（由 texout.py 直接給號，不靠 LaTeX 計數器——paracol 的計數器是每欄各一份）
+\newcommand{\fnm}[1]{\footnotemark[#1]}
+\newcommand{\fnt}[2]{\footnotetext[#1]{#2}}
 \makeatother
 \newcommand{\rown}[1]{{\sffamily\bfseries\footnotesize [#1]\,}}
-\newcommand{\xref}[1]{{\sffamily\scriptsize\color[gray]{.3}#1}\par\nopagebreak}
+\newcommand{\xref}[1]{{\sffamily\scriptsize\color[gray]{.3}\interlinepenalty10000 #1\par}\nopagebreak}
 \begin{document}
 \sloppy
 
@@ -48,10 +61,10 @@
 {\sffamily\scriptsize 北傳:中阿含108經 ／ 南傳:無　｜　關涉主題：生活/選擇依住處}\par
 {\sffamily\fontsize{6.5}{8}\selectfont\color[gray]{.25} 經文、標點、註釋、比對：莊春江讀經站，CC BY-NC-SA 4.0（姓名標示－非商業性－相同方式分享）；本版僅變更版面排列（改作），亦以相同授權釋出。https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant}\par\vspace{1mm}\hrule\vspace{1mm}
 \vspace{2mm}{\sffamily\bfseries\small 中阿含108經/林經(下)}\ {\sffamily\scriptsize (林品)(莊春江標點)}\par
-我聞如是\footnote{「如是我聞(SA/DA)；我聞如是(MA)；聞如是(AA)」，南傳作「被我這麼聽聞」(Evaṃ me sutaṃ)，菩提比丘長老英譯為「這樣我聽到」(Thus have I heard)。按：「如是我聞」，依今日的習慣，「我」成為主詞，「聞」為動詞，但原文「我」為工具格，「聞」為過去分詞，兩者的表達模式都是古文沒有的。又，「如是我聞……歡喜奉行。」的經文格式，依印順法師的考定，應該是在《增一阿含》或《增支部》成立的時代才形成的(《原始佛教聖典之集成》p.9)，南傳《相應部》多數經只簡略地指出發生地點，應該是比較早期的風貌。}：\par
-一時\footnote{「一時」，南傳作「有一次」(ekaṃ samayaṃ，逐字譯為「一-時」)，菩提比丘長老英譯為「有一次」(On one occasion)。}，佛\footnote{「佛；佛陀；覺者」(buddho)，菩提比丘長老英譯為「開化者」(the Enlightened One)。}遊舍衛國，在勝林給孤獨園。\par
-爾時，世尊\footnote{「世尊；眾祐」，南傳作「世尊」(bhagavā，音譯為「婆伽婆；婆伽梵；薄伽梵」，義譯為「有幸者」，古譯為「尊祐」)，菩提比丘長老英譯為「幸福者」(the Blessed One)。請參看拙文《學佛的基本認識》〈世尊譯詞的探討〉。}告諸比丘\footnote{「比丘」(bhikkhu，義譯為「乞食者」)，女性音譯為「比丘尼」(bhikkhunī)，菩提比丘長老英譯照錄不譯。按：「比丘」與「乞食者」(bhikkhaka)在通俗話語中是同義詞，但佛教中的「比丘」有其特定條件與意義，形成「比丘」是「乞食者」，但「乞食者」不一定都是「比丘」。另外，「比丘」的台語發音，與巴利原音幾乎等同，玄奘法師則音譯為「苾芻」。}：\par
-「比丘者，依一林住：『我依此林住，或所為出家學道，欲得沙門義\footnote{「沙門義」(sāmaññatthaṃ，另譯為「沙門性義；沙門性的利益；沙門性的目標」)，菩提比丘長老英譯為「禁欲主義者的目標」(the goal of asceticism, SN/AN)，智髻比丘長老英譯為「禁欲修道身分者的目標」(the goal of recluseship, MN)。按：義(attha)，有「利益；目標」的意思，也有「道理，意義」的意思。《顯揚真義》以「聖果(ariyaphalaṃ, SN.12.13)、涅槃(nibbānaṃ, SN.45.36)」解說「沙門義」，就是經文說的貪、瞋、癡的滅盡(SN.45.36)。}，此義於我得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得，彼比丘依此林住。依此林住已，所為出家學道，欲得沙門義，此義於我不得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得，彼比丘應作是觀：『我出家學道，不為衣被故，不為飲食、床榻、湯藥故，亦不為諸生活具故，然，我依此林住，所為出家學道，欲得沙門義，此義於我不得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得。』彼比丘如是觀已，可捨此林去。\par
+我聞如是\fnm{1}\fnt{1}{「如是我聞(SA/DA)；我聞如是(MA)；聞如是(AA)」，南傳作「被我這麼聽聞」(Evaṃ me sutaṃ)，菩提比丘長老英譯為「這樣我聽到」(Thus have I heard)。按：「如是我聞」，依今日的習慣，「我」成為主詞，「聞」為動詞，但原文「我」為工具格，「聞」為過去分詞，兩者的表達模式都是古文沒有的。又，「如是我聞……歡喜奉行。」的經文格式，依印順法師的考定，應該是在《增一阿含》或《增支部》成立的時代才形成的(《原始佛教聖典之集成》p.9)，南傳《相應部》多數經只簡略地指出發生地點，應該是比較早期的風貌。}：\par
+一時\fnm{2}\fnt{2}{「一時」，南傳作「有一次」(ekaṃ samayaṃ，逐字譯為「一-時」)，菩提比丘長老英譯為「有一次」(On one occasion)。}，佛\fnm{3}\fnt{3}{「佛；佛陀；覺者」(buddho)，菩提比丘長老英譯為「開化者」(the Enlightened One)。}遊舍衛國，在勝林給孤獨園。\par
+爾時，世尊\fnm{4}\fnt{4}{「世尊；眾祐」，南傳作「世尊」(bhagavā，音譯為「婆伽婆；婆伽梵；薄伽梵」，義譯為「有幸者」，古譯為「尊祐」)，菩提比丘長老英譯為「幸福者」(the Blessed One)。請參看拙文《學佛的基本認識》〈世尊譯詞的探討〉。}告諸比丘\fnm{5}\fnt{5}{「比丘」(bhikkhu，義譯為「乞食者」)，女性音譯為「比丘尼」(bhikkhunī)，菩提比丘長老英譯照錄不譯。按：「比丘」與「乞食者」(bhikkhaka)在通俗話語中是同義詞，但佛教中的「比丘」有其特定條件與意義，形成「比丘」是「乞食者」，但「乞食者」不一定都是「比丘」。另外，「比丘」的台語發音，與巴利原音幾乎等同，玄奘法師則音譯為「苾芻」。}：\par
+「比丘者，依一林住：『我依此林住，或所為出家學道，欲得沙門義\fnm{6}\fnt{6}{「沙門義」(sāmaññatthaṃ，另譯為「沙門性義；沙門性的利益；沙門性的目標」)，菩提比丘長老英譯為「禁欲主義者的目標」(the goal of asceticism, SN/AN)，智髻比丘長老英譯為「禁欲修道身分者的目標」(the goal of recluseship, MN)。按：義(attha)，有「利益；目標」的意思，也有「道理，意義」的意思。《顯揚真義》以「聖果(ariyaphalaṃ, SN.12.13)、涅槃(nibbānaṃ, SN.45.36)」解說「沙門義」，就是經文說的貪、瞋、癡的滅盡(SN.45.36)。}，此義於我得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得，彼比丘依此林住。依此林住已，所為出家學道，欲得沙門義，此義於我不得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得，彼比丘應作是觀：『我出家學道，不為衣被故，不為飲食、床榻、湯藥故，亦不為諸生活具故，然，我依此林住，所為出家學道，欲得沙門義，此義於我不得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得。』彼比丘如是觀已，可捨此林去。\par
 比丘者，依一林住：『我依此林住，或所為出家學道，欲得沙門義，此義於我得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得。』彼比丘依此林住。依此林住已，所為出家學道，欲得沙門義，此義於我得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索甚難可得，彼比丘應作是觀：『我出家學道，不為衣被故，不為飲食、床榻、湯藥故，亦不為諸生活具故，然，我依此林住，所為出家學道，欲得沙門義，此義於我得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索甚難可得。』彼比丘如是觀已，可住此林。\par
 比丘者，依一林住：『我依此林住，或所為出家學道，欲得沙門義，此義於我得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得。』彼比丘依此林住。依此林住已，所為出家學道，欲得沙門義，此義於我不得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索甚難可得，彼比丘應作是觀：『我依此林住，所為出家學道，欲得沙門義，此義於我不得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索甚難可得。』彼比丘如是觀已，即捨此林，夜半而去，莫與彼別。\par
 比丘者，依一林住：『我依此林住，或所為出家學道，欲得沙門義，此義於我得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得。』彼比丘依此林住。依此林住已，所為出家學道，欲得沙門義，此義於我得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得，彼比丘應作是觀：『我依此林住，所為出家學道，欲得沙門義，此義於我得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得。』彼比丘作是觀已，依此林住，乃可終身至其命盡。\par
