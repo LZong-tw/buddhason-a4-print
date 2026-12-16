@@ -48,7 +48,8 @@
     7
    ],
    "ma_note": "（北傳此處為請法，南傳無）",
-   "mn_note": "（此段北傳對應在後：見第 12 列）"
+   "mn_note": "（此段北傳對應在後：見{row:ma100_back}）",
+   "label": "ma100_fwd"
   },
   {
    "ma": [
@@ -141,7 +142,8 @@
    ],
    "mn": null,
    "ma_note": "",
-   "mn_note": "（南傳此義見前：第 4 列）"
+   "mn_note": "（南傳此義見前：{row:ma100_fwd}）",
+   "label": "ma100_back"
   },
   {
    "ma": [

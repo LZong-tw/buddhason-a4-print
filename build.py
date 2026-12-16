@@ -165,25 +165,94 @@ def load_align(sid):
     if not p.exists():
         return None
     import json
-    rows = json.loads(p.read_text(encoding="utf-8"))["rows"]
-    return [(tuple(r["ma"]) if r["ma"] else None, tuple(r["mn"]) if r["mn"] else None,
-             r.get("ma_note", ""), r.get("mn_note", ""),
-             r.get("ma_note_by", "editor"), r.get("mn_note_by", "editor")) for r in rows]
+    return json.loads(p.read_text(encoding="utf-8"))["rows"]
+
+
+def _rng(v):
+    return tuple(v) if v else None
+
+
+def check_align(rows, ma, mn):
+    """對照表自動檢查（只警告，不中止）：漏段、重複未標重出、順序倒退、寫死的列號、範圍不合法。"""
+    warns = []
+    for side, st in (("ma", ma), ("mn", mn)):
+        n, seen = len(st["paras"]), {}
+        prev_end = -1
+        for i, r in enumerate(rows, 1):
+            g = _rng(r.get(side))
+            if not g:
+                continue
+            if g[0] > g[1] or g[0] < 0 or g[1] >= n:
+                warns.append(f"第 {i} 列 {side.upper()} 範圍 {g} 不合法（該經共 {n} 段，索引 0–{n - 1}）")
+                continue
+            rep = bool(r.get(side + "_repeat"))
+            for k in range(g[0], g[1] + 1):
+                seen.setdefault(k, []).append((i, rep))
+            if not rep:
+                if g[0] <= prev_end:
+                    warns.append(f"第 {i} 列的 {side.upper()} 段 {g[0]}–{g[1]} 在順序上不在前面已出現的段之後；"
+                                 f"若為刻意，請把該段拆出並改用 {side}_repeat（重出）")
+                prev_end = max(prev_end, g[1])
+        miss = [k for k in range(n) if k not in seen]
+        if miss:
+            warns.append(f"{side.upper()} 段 {miss} 沒有被任何一列涵蓋（經文會漏印）")
+        for k, v in seen.items():
+            firsts = [i for i, rep in v if not rep]
+            if len(firsts) > 1:
+                warns.append(f"{side.upper()} 段 {k} 在第 {firsts} 列重複出現，卻沒有標為重出（{side}_repeat）")
+            if len(firsts) == 0:
+                warns.append(f"{side.upper()} 段 {k} 只以重出的形式出現，找不到原列")
+    for i, r in enumerate(rows, 1):
+        for key in ("ma_note", "mn_note"):
+            if re.search(r"第\s*\d+\s*列", r.get(key, "") or ""):
+                warns.append(f"第 {i} 列 {key} 寫死了列號，拆併列後會過期；請改用 {{row:標籤}}")
+    for w in warns:
+        print(f"警告[對照表 {SID}]：{w}", file=sys.stderr)
+    return warns
 
 
 def finalize_align(rows, ma, mn):
-    """備註來源標示與驗證：標為 text(經文原有) 的備註，必須真的出現在該列對應的經文中，
-    否則降級為 editor(編者判斷) 並警告。顯示時加〔經文原有〕／〔編者〕前綴。"""
-    def mk(note, by, st, rng):
-        if not note:
-            return ""
-        if by == "text":
-            txt = "".join(plain_text(p) for _, p in st["paras"][rng[0]:rng[1] + 1]) if rng else ""
-            if note in txt:
-                return f"〔經文原有〕{note}"
-            print(f"警告：{SID} 備註「{note}」標為經文原有，但在該列經文中找不到；改標為編者判斷", file=sys.stderr)
-        return f"〔編者〕{note}"
-    return [(lr, rr, mk(ln, lb, ma, lr), mk(rn, rb, mn, rr)) for lr, rr, ln, rn, lb, rb in rows]
+    """1) 列標籤：備註中的 {row:標籤} 換成實際列號（拆併列後不會過期）。
+    2) 重出：*_repeat 的列，自動加〔編者〕重出說明並指出原列號。
+    3) 備註來源：*_note_by = text(經文原有) 的備註必須真的出現在該列經文中，否則降級為編者並警告。"""
+    labels = {r["label"]: i for i, r in enumerate(rows, 1) if r.get("label")}
+
+    def sub(note):
+        def rep(m):
+            if m.group(1) not in labels:
+                sys.exit(f"{SID}：備註引用了不存在的列標籤 {{row:{m.group(1)}}}（現有標籤：{sorted(labels)}）")
+            return f"第 {labels[m.group(1)]} 列"
+        return re.sub(r"\{row:([^}]+)\}", rep, note or "")
+
+    def origin(side, g):
+        for j, r in enumerate(rows, 1):
+            h = _rng(r.get(side))
+            if h and not r.get(side + "_repeat") and h[0] <= g[0] <= h[1]:
+                return j
+        return None
+
+    def mk(note, by, st, g, repeat, side):
+        parts = []
+        if repeat and g:
+            k = origin(side, g)
+            parts.append(f"〔編者〕重出：此段原在第 {k} 列，為便對讀於此再列一次；經文並未重複")
+        if note:
+            if by == "text" and not repeat:
+                txt = "".join(plain_text(p) for _, p in st["paras"][g[0]:g[1] + 1]) if g else ""
+                if note in txt:
+                    parts.append(f"〔經文原有〕{note}")
+                    return "　".join(parts)
+                print(f"警告：{SID} 備註「{note}」標為經文原有，但在該列經文中找不到；改標為編者判斷", file=sys.stderr)
+            parts.append(f"〔編者〕{note}")
+        return "　".join(parts)
+
+    out = []
+    for r in rows:
+        lr, rr = _rng(r.get("ma")), _rng(r.get("mn"))
+        out.append((lr, rr,
+                    mk(sub(r.get("ma_note")), r.get("ma_note_by", "editor"), ma, lr, r.get("ma_repeat"), "ma"),
+                    mk(sub(r.get("mn_note")), r.get("mn_note_by", "editor"), mn, rr, r.get("mn_repeat"), "mn")))
+    return out
 
 
 def plain_text(p):
@@ -278,6 +347,8 @@ def merge_nikaya(mns):
 mn = merge_nikaya(_mns)
 ea = [x for x in sutras if x is not ma and x["cls"] == "agama"]   # 同頁其他北傳經(如 MA100 之後的增壹 41.1)
 if mn and ALIGN_ROWS:
+    if "--list" not in sys.argv:
+        check_align(ALIGN_ROWS, ma, mn)
     ALIGN_ROWS = finalize_align(ALIGN_ROWS, ma, mn)
 if mn and not ALIGN_ROWS:
     ALIGN_ROWS, AUTO = auto_align(ma, mn), True
