@@ -1,0 +1,137 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=9mm,bottom=13mm,left=11mm,right=9mm,footskip=6mm]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{paracol}
+\usepackage{multicol}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\setCJKmainfont{Noto Serif CJK TC}
+\setCJKsansfont{Noto Sans CJK TC}
+\xeCJKsetup{AutoFallBack=true}
+\linespread{1.25}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.2em}
+\setlength{\columnsep}{6mm}
+\setlength{\columnseprule}{0.4pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\cfoot{\sffamily\scriptsize 中阿含107經\ \ --\ \ \thepage\,/\,\pageref{LastPage}}
+% 頁尾註：無襯線、9pt、灰色細線，與經文區隔
+% 註文行距 13pt（原為 12.5pt×\linespread 1.25 ≈ 15.6pt）：字級不變，註釋區較緊湊
+\renewcommand{\footnotesize}{\linespread{1}\fontsize{9}{13}\selectfont}
+% 註釋區可用到整欄高（LaTeX 預設上限 8in）。超過上限的註會被延到後頁，
+% paracol 再把延後的註放進另一欄／前一頁——實測 MA102～105 共 38 條註文不在註號那頁。
+\dimen\footins=\textheight
+\renewcommand{\footnoterule}{\vspace*{1mm}\hrule width\columnwidth height .6pt\vspace*{1mm}}
+\footnotelayout{c}
+% 版面自檢：列起點與註號／註文所在頁寫入 .aux（build.py 讀取，用來對齊分頁並檢查註釋是否同頁）
+\newcommand{\RM}[3]{}\newcommand{\FM}[2]{}\newcommand{\FT}[2]{}
+\newcount\fnk
+\makeatletter
+\newcommand{\rowmark}[2]{\write\@auxout{\string\RM{#1}{#2}{\thepage}}}
+\renewcommand\@makefnmark{\hbox{\global\advance\fnk\@ne
+  \edef\x{\write\@auxout{\string\FM{\the\fnk}{\noexpand\thepage}}}\x\@textsuperscript{\normalfont\@thefnmark}}}
+\renewcommand\@makefntext[1]{\sffamily\footnotesize\noindent
+  \edef\x{\write\@auxout{\string\FT{\the\fnk}{\noexpand\thepage}}}\x\hbox{\@textsuperscript{\normalfont\@thefnmark}}\,#1}
+\makeatother
+\newcommand{\rown}[1]{{\sffamily\bfseries\footnotesize [#1]\,}}
+\newcommand{\xref}[1]{{\sffamily\scriptsize\color[gray]{.3}#1}\par\nopagebreak}
+\begin{document}
+\sloppy
+
+{\sffamily\bfseries\Large 中阿含107經}\hfill{\sffamily\footnotesize 南北傳逐段對讀}\par
+{\sffamily\scriptsize 北傳:中阿含107經, 增壹阿含45品3經 ／ 南傳:中部17經　｜　關涉主題：生活/選擇依住處}\par
+{\sffamily\fontsize{6.5}{8}\selectfont\color[gray]{.25} 經文、標點、註釋、比對：莊春江讀經站，CC BY-NC-SA 4.0（姓名標示－非商業性－相同方式分享）；本版僅變更版面排列（改作），亦以相同授權釋出。https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant}\par\vspace{1mm}\hrule\vspace{1mm}
+\begin{paracol}{2}
+{\sffamily\bfseries\small 北傳　中阿含107經/林經(上)}\switchcolumn{\sffamily\bfseries\small 南傳　中部17經/荒林經}\switchcolumn*
+\noindent\rowmark{1}{L}\rown{1}
+我聞如是\footnote{「如是我聞(SA/DA)；我聞如是(MA)；聞如是(AA)」，南傳作「被我這麼聽聞」(Evaṃ me sutaṃ)，菩提比丘長老英譯為「這樣我聽到」(Thus have I heard)。按：「如是我聞」，依今日的習慣，「我」成為主詞，「聞」為動詞，但原文「我」為工具格，「聞」為過去分詞，兩者的表達模式都是古文沒有的。又，「如是我聞……歡喜奉行。」的經文格式，依印順法師的考定，應該是在《增一阿含》或《增支部》成立的時代才形成的(《原始佛教聖典之集成》p.9)，南傳《相應部》多數經只簡略地指出發生地點，應該是比較早期的風貌。}：\par
+一時\footnote{「一時」，南傳作「有一次」(ekaṃ samayaṃ，逐字譯為「一-時」)，菩提比丘長老英譯為「有一次」(On one occasion)。}，佛\footnote{「佛；佛陀；覺者」(buddho)，菩提比丘長老英譯為「開化者」(the Enlightened One)。}遊舍衛國，在勝林給孤獨園。\par
+爾時，世尊\footnote{「世尊；眾祐」，南傳作「世尊」(bhagavā，音譯為「婆伽婆；婆伽梵；薄伽梵」，義譯為「有幸者」，古譯為「尊祐」)，菩提比丘長老英譯為「幸福者」(the Blessed One)。請參看拙文《學佛的基本認識》〈世尊譯詞的探討〉。}告諸比丘\footnote{「比丘」(bhikkhu，義譯為「乞食者」)，女性音譯為「比丘尼」(bhikkhunī)，菩提比丘長老英譯照錄不譯。按：「比丘」與「乞食者」(bhikkhaka)在通俗話語中是同義詞，但佛教中的「比丘」有其特定條件與意義，形成「比丘」是「乞食者」，但「乞食者」不一定都是「比丘」。另外，「比丘」的台語發音，與巴利原音幾乎等同，玄奘法師則音譯為「苾芻」。}：\par
+\switchcolumn
+\leavevmode\rowmark{1}{R}被我這麼聽聞：\par
+有一次，世尊住在舍衛城祇樹林給孤獨園。\par
+在那裡，世尊召喚比丘們：「比丘們！」\par
+「尊師\footnote{「尊師！」(bhadante, bhaddante，呼格，另譯為「大德！」)，菩提比丘長老英譯為「值得尊敬的尊長」(Venerable sir)。按：《顯揚真義》等說，這是恭敬語，或對大師(老師)的回答(gāravavacanametaṃ, satthuno paṭivacanadānaṃ vā, SN.14.7/MN.23)。}！」那些比丘回答世尊。\par
+世尊說這個：\par
+\switchcolumn*
+\noindent\rowmark{2}{L}\rown{2}
+\xref{〔編者〕（北傳無對應：世尊宣布要說「荒林法門」，比丘應允）}
+\switchcolumn
+\leavevmode\rowmark{2}{R}「比丘們！我將為你們教導荒林法門，你們要聽它！你們要好好作意\footnote{(1)「汝當諦聽；汝等諦聽；諦聽」，南傳作「你們要聽；請你們聽」(suṇātha)，菩提比丘長老英譯為「聽！」(listen)。\par 　(2)「善思；善思念之」，南傳作「你們要好好作意；請你們要好好作意」(sādhukaṃ manasi karotha，逐字譯為「善的(十分的)-意-你們作」)，菩提比丘長老英譯為「仔細地注意」(attend closely)。按：「作意」(manasikaroti)為「意」與「作」的複合詞，可以是「注意」，也可以有「思惟」的意思。}！我將說。」\par
+「是的，大德\footnote{「大德！」(bhante，呼格)，菩提比丘長老英譯為「值得尊敬的尊長」(venerable sir)。按：這是對戒臘較高者的稱呼。}！」那些比丘回答世尊。世尊說這個：(190)\par
+\switchcolumn*
+\noindent\rowmark{3}{L}\rown{3}
+「比丘者，依一林住：『我依此林住，或無正念便得正念，其心不定而得定心，若不解脫便得解脫，諸漏\footnote{(1)「漏；流漏」(āsavaṃ-名詞，āsavati-動詞)，菩提比丘長老英譯為「污染」(taint)。原意是「流出來；漏出來」，引申為「(生死)煩惱」的異名。\par (2)「漏失(DA/AA)；漏(DA)，南傳作「流漏的；流漏者」(avassuto，另譯為「充滿欲貪的；充滿欲貪者」)，智髻比丘長老英譯為「動搖；動心」(moved, MN)，菩提比丘長老英譯為「腐化」(the corrupted, SN)，並解說此字義譯為「流入或洩漏」(flown into, or leaky)，暗示心被雜染滲透，形容詞的avassuta與動詞的「流動」(anussavati, anusavati, savati)，都是基於字根「流動」(su)。按：大致來說，經文中前者(āsava)多用於生死流轉的情形，如對解脫者說「漏盡」，後者多用於六根對六境時的情形。\par (3)「漏法(SA)」，南傳作「流漏法門」(avassutapariyāyañca)，菩提比丘長老英譯為「腐化的解說」(an exposition on the corrupted, SN)。}不盡而得漏盡，不得無上安隱涅槃則得涅槃，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得。』彼比丘依此林住。依此林住已，若無正念不得正念，其心不定不得定心，若不解脫不得解脫，諸漏不盡不得漏盡，不得無上安隱涅槃，然不得涅槃，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得，彼比丘應作是觀：『我出家學道，不為衣被故，不為飲食、床榻、湯藥故，亦不為諸生活具故，然，我依此林住，或無正念不得正念，其心不定不得定心，若不解脫不得解脫，諸漏不盡不得漏盡，不得無上安隱涅槃，然不得涅槃，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得。』彼比丘如是觀已，可捨此林去。\par
+\switchcolumn
+\leavevmode\rowmark{3}{R}\xref{〔編者〕「依林住」四種情形，南傳原順序為：沒進展且資具難得、沒進展且資具易得、有進展且資具難得、有進展且資具易得；為並排對讀，此處依北傳順序排列（沒進展且易得、有進展且難得、沒進展且難得、有進展且易得）}
+比丘們！又，這裡，比丘依止某處荒林後居住，當他依止某處荒林後居住時，未現起的念不現起，同時未入定的心不入定，未遍滅盡的諸漏也不走到遍滅盡，未到達的無上軛安穩也不到達，以及凡這些出家應該被得到的活命必需品：衣服、施食、臥坐處、病人需物、醫藥必需品，那些少困難地得到，比丘們！應該被那位比丘像這樣深慮：『我依止這個荒林後居住，當我依止這個荒林後居住時，未現起的念不現起，同時未入定的心不入定，未遍滅盡的諸漏也不走到遍滅盡，未到達的無上軛安穩也不到達，以及凡這些出家應該被得到的活命必需品：衣服、施食、臥坐處、病人需物、醫藥必需品，那些少困難地得到，但，我非衣服之因從在家出家成為無家者\footnote{「信家非家出家/正信非家出家(SA)；至信捨家無家(MA)；平等信出家(DA)；信家非家捨家出家(AA)」，南傳作「以信從在家出家成為無家者」(saddhā agārasmā anagāriyaṃ pabbajitā)，菩提比丘長老英譯為「他出於信仰，從有家生活外出(出家)進入無家者」(who have gone forth from the household life into homelessness out of faith, who has gone forth out of faith from the household life into homelessness)。}；非施食之因……（中略）非住處之因……（中略）非病人需要物、醫藥必需品之因從在家出家成為無家者，而且當我依止這個荒林後居住時，未現起的念不現起，同時未入定的心不入定，未遍滅盡的諸漏也不走到遍滅盡，未到達的無上軛安穩也不到達。』比丘們！考量後也應該被那位比丘從那處荒林離開，不應該被居住。(192)\par
+\switchcolumn*
+\noindent\rowmark{4}{L}\rown{4}
+比丘者，依一林住：『我依此林住，或無正念便得正念，其心不定而得定心，若不解脫便得解脫，諸漏不盡而得漏盡，不得無上安隱涅槃則得涅槃，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得。』彼比丘依此林住。依此林住已，或無正念便得正念，其心不定而得定心，若不得解脫便得解脫，諸漏不盡而得漏盡，不得無上安隱涅槃則得涅槃，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索甚難可得。彼比丘應作是觀：『我出家學道，不為衣被故，不為飲食、床榻、湯藥故，亦不為諸生活具故，然，依此林住，或無正念便得正念，其心不定而得定心，若不解脫便得解脫，諸漏不盡而得漏盡，不得無上安隱涅槃則得涅槃，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索甚難可得。』彼比丘如是觀已，可住此林。\par
+\switchcolumn
+\leavevmode\rowmark{4}{R}比丘們！又，這裡，比丘依止某處荒林後居住，當他依止某處荒林後居住時，未現起的念現起，同時未入定的心也入定，未遍滅盡的諸漏也走到遍滅盡，未到達的無上軛安穩也到達，以及凡這些出家應該被得到的活命必需品：衣服、施食、臥坐處、病人需物、醫藥必需品，那些困難地得到，比丘們！應該被那位比丘像這樣深慮：『我依止這個荒林後居住，當我依止這個荒林後居住時，未現起的念現起，同時未入定的心也入定，未遍滅盡的諸漏也走到遍滅盡，未到達的無上軛安穩也到達，以及凡這些出家應該被得到的活命必需品：衣服、施食、臥坐處、病人需物、醫藥必需品，那些困難地得到，但，我非衣服之因從在家出家成為無家者；非施食之因……（中略）非住處之因……（中略）非病人需要物、醫藥必需品之因從在家出家成為無家者，而且當我依止這個荒林後居住時，未現起的念現起，同時未入定的心也入定，未遍滅盡的諸漏也走到遍滅盡，未到達的無上軛安穩也到達。』比丘們！考量後也應該被那位比丘在那處荒林居住，不應該被離開。(193)\par
+\switchcolumn*
+\noindent\rowmark{5}{L}\rown{5}
+比丘者，依一林住：『我依此林住，或無正念便得正念，其心不定而得定心，若不解脫便得解脫，諸漏不盡而得漏盡，不得無上安隱涅槃則得涅槃，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得。』彼比丘依此林住。依此林住已，或無正念不得正念，其心不定不得定心，若不解脫不得解脫，諸漏不盡不得漏盡，不得無上安隱涅槃，然不得涅槃，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索甚難可得，彼比丘應作是觀：『我依此林住，或無正念不得正念，其心不定不得定心，若不解脫不得解脫，諸漏不盡不得漏盡，不得無上安隱涅槃，然不得涅槃，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索，甚難可得。』彼比丘如是觀已，即捨此林，夜半而去，莫與彼別。\par
+\switchcolumn
+\leavevmode\rowmark{5}{R}「比丘們！這裡，比丘依止某處荒林後居住，當他依止某處荒林後居住時，未現起的念不現起，同時未入定的心也不入定，未遍滅盡的諸漏\footnote{(1)「漏；流漏」(āsavaṃ-名詞，āsavati-動詞)，菩提比丘長老英譯為「污染」(taint)。原意是「流出來；漏出來」，引申為「(生死)煩惱」的異名。\par (2)「漏失(DA/AA)；漏(DA)，南傳作「流漏的；流漏者」(avassuto，另譯為「充滿欲貪的；充滿欲貪者」)，智髻比丘長老英譯為「動搖；動心」(moved, MN)，菩提比丘長老英譯為「腐化」(the corrupted, SN)，並解說此字義譯為「流入或洩漏」(flown into, or leaky)，暗示心被雜染滲透，形容詞的avassuta與動詞的「流動」(anussavati, anusavati, savati)，都是基於字根「流動」(su)。按：大致來說，經文中前者(āsava)多用於生死流轉的情形，如對解脫者說「漏盡」，後者多用於六根對六境時的情形。\par (3)「漏法(SA)」，南傳作「流漏法門」(avassutapariyāyañca)，菩提比丘長老英譯為「腐化的解說」(an exposition on the corrupted, SN)。}也不走到遍滅盡，未到達的無上軛安穩\footnote{(1)「軛安穩，軛安穩者」(yogakkhemaṃ-安穩的結合，另譯為「瑜珈安穩-修行得安穩；努力得安穩)，菩提比丘長老英譯為「離束縛之安全」(the security from bondage)。按：《破斥猶豫》說，就是阿羅漢狀態的意趣(arahattameva adhippetaṃ, MN.1)，《吉祥悅意》說，就是涅槃之名(nibbānasseva nāmaṃ, DN.21)。\par (2)「想不軛安穩」(ayogakkhemakāmo)，菩提比丘長老英譯為「想危害他」(wanted to endanger him, SN)，智髻比丘長老英譯為「想要束縛」(desiring bondage, MN)。}也不到達，以及凡這些以出家應該被得到的活命必需品：衣服、施食\footnote{「施食」(piṇḍapāta，另譯為「鉢食；托鉢食；乞食(名詞)」)，菩提比丘長老英譯為「施捨的食物」(almsfood)，為「團食」(piṇḍa)與「落；投」(pāta)的複合字，意思是「投入或落入鉢裡的一團團食物」，也就是托鉢時被施捨的食物，今準此譯。}、臥坐處、病人需物、醫藥必需品，那些困難地得到，比丘們！應該被那位比丘像這樣深慮：『我依止這個荒林後居住，當我依止這個荒林後居住時，未現起的念不現起，同時未入定的心不入定，未遍滅盡的諸漏也不走到遍滅盡，未到達的無上軛安穩也不到達，以及凡這些出家應該得到的活命必需品：衣服、施食、臥坐處、病人需物、醫藥必需品，那些困難地得到。』比丘們！應該被那位比丘在夜晚時分或在白天時分從那處荒林離開，不應該被居住。(191)\par
+\switchcolumn*
+\noindent\rowmark{6}{L}\rown{6}
+比丘者，依一林住：『我依此林住，或無正念便得正念，其心不定而得定心，若不解脫便得解脫，諸漏不盡而得漏盡，不得無上安隱涅槃則得涅槃，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得。』彼比丘依此林住。依此林住已，或無正念便得正念，其心不定而得定心，若不解脫便得解脫，諸漏不盡而得漏盡，不得無上安隱涅槃則得涅槃，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得，彼比丘應作是觀：『我依此林住，或無正念便得正念，其心不定而得定心，若不解脫便得解脫，諸漏不盡而得漏盡，不得無上安隱涅槃則得涅槃，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得。』彼比丘如是觀已，依此林住，乃可終身至其命盡。\par
+\switchcolumn
+\leavevmode\rowmark{6}{R}比丘們！這裡，比丘依止某處荒林後居住，當他依止某處荒林後居住時，未現起的念現起，同時未入定的心也入定，未遍滅盡的諸漏也走到遍滅盡，未到達的無上軛安穩也到達，以及凡這些出家應該被得到的活命必需品：衣服、施食、臥坐處、病人需物、醫藥必需品，那些少困難地得到，比丘們！應該被那位比丘像這樣深慮：『我依止這個荒林後居住，當我依止這個荒林後居住時，未現起的念現起，同時未入定的心也入定，未遍滅盡的諸漏也走到遍滅盡，未到達的無上軛安穩也到達，以及凡這些出家應該被得到的活命必需品：衣服、施食、臥坐處、病人需物、醫藥必需品，那些少困難地得到。』比丘們！終生都應該被那位比丘在那處荒林居住，不應該被離開。(194)\par
+\switchcolumn*
+\noindent\rowmark{7}{L}\rown{7}
+\xref{〔編者〕北傳以一句帶過：塚間、村邑、依於人住「亦復如是」（北傳多出「塚間」）；南傳詳述村落、市鎮、城市、地方（一段）與依止個人（三段）}
+如依林住，塜(塚)間、村邑、依於人住亦復如是。」\par
+\switchcolumn
+\leavevmode\rowmark{7}{R}比丘們！這裡，比丘依止某村落後居住……（中略）依止某市鎮後居住……（中略）依止某城市後居住……（中略）依止某地方後居住……（中略）依止某位個人後居住，當他依止某位個人後居住時，未現起的念不現起，同時未入定的心也不入定，未遍滅盡的諸漏也不走到遍滅盡，未到達的無上軛安穩也不到達，以及凡這些出家應該被得到的活命必需品：衣服、施食、臥坐處、病人需物、醫藥必需品，那些困難地得到，比丘們！應該被那位比丘像這樣深慮：『我依止這個人後居住，當我依止這個人後居住時，未現起的念不現起，同時未入定的心也不入定，未遍滅盡的諸漏也不走到遍滅盡，未到達的無上軛安穩也不到達，以及凡這些出家應該被得到的活命必需品：衣服、施食、臥坐處、病人需物、醫藥必需品，那些困難地得到。』比丘們！那位個人應該被那位比丘在夜晚時分或在白天時分不請求允許後離開，不應該被跟隨。(195)\par
+比丘們！這裡，比丘依止某位個人後居住，當他依止某位個人後居住時，未現起的念不現起，同時未入定的心也不入定，未遍滅盡的諸漏也不走到遍滅盡，未到達的無上軛安穩也不到達，以及凡這些出家應該被得到的活命必需品：衣服、施食、臥坐處、病人需物、醫藥必需品，那些少困難地得到，比丘們！應該被那位比丘像這樣深慮：『我依止這個人後居住，當我依止這個人後居住時，未現起的念不現起，同時未入定的心也不入定，未遍滅盡的諸漏也不走到遍滅盡，未到達的無上軛安穩也不到達，以及凡這些出家應該被得到的活命必需品：衣服、施食、臥坐處、病人需物、醫藥必需品，那些少困難地得到，但，我非衣服之因從在家出家成為無家者；非施食之因……（中略）非住處之因……（中略）非病人需要物、醫藥必需品之因從在家出家成為無家者，而且當我依止這個人後居住時，未現起的念不現起，同時未入定的心也不入定，未遍滅盡的諸漏也不走到遍滅盡，未到達的無上軛安穩也不到達。』比丘們！考量後那位個人應該被那位比丘請求允許後離開，不應該被跟隨。(196)\par
+比丘們！這裡，比丘依止某位個人後居住，當他依止某位個人後居住時，未現起的念現起，同時未入定的心也入定，未遍滅盡的諸漏也走到遍滅盡，未到達的無上軛安穩也到達，以及凡這些出家應該被得到的活命必需品：衣服、施食、臥坐處、病人需物、醫藥必需品，那些困難地得到，比丘們！應該被那位比丘像這樣深慮：『我依止這個人後居住，當我依止這個人後居住時，未現起的念現起，同時未入定的心也入定，未遍滅盡的諸漏也走到遍滅盡，未到達的無上軛安穩也到達，以及凡這些出家應該被得到的活命必需品：衣服、施食、臥坐處、病人需物、醫藥必需品，那些困難地得到，但，我非衣服之因從在家出家成為無家者；非施食之因……（中略）非住處之因……（中略）非病人需要物、醫藥必需品之因從在家出家成為無家者，而且當我依止這個人後居住時，未現起的念現起，同時未入定的心也入定，未遍滅盡的諸漏也走到遍滅盡，未到達的無上軛安穩也到達。』比丘們！考量後那位個人也應該被那位比丘跟隨，不應該被離開。(197)\par
+比丘們！這裡，比丘依止某位個人後居住，當他依止某位個人後居住時，未現起的念現起，同時未入定的心也入定，未遍滅盡的諸漏也走到遍滅盡，未到達的無上軛安穩也到達，以及凡這些出家應該被得到的活命必需品：衣服、施食、臥坐處、病人需物、醫藥必需品，那些少困難地得到，比丘們！應該被那位比丘像這樣深慮：『我依止這個人後居住，當我依止這個人後居住時，未現起的念現起，同時未入定的心也入定，未遍滅盡的諸漏也走到遍滅盡，未到達的無上軛安穩也到達，以及凡這些出家應該被得到的活命必需品：衣服、施食、臥坐處、病人需物、醫藥必需品，那些少困難地得到。』比丘們！那位個人終生都應該被那位比丘跟隨，即使以被排斥者。[AN.9.6]」\par
+\switchcolumn*
+\noindent\rowmark{8}{L}\rown{8}
+佛說如是，彼諸比丘聞佛所說，歡喜奉行。\par
+\switchcolumn
+\leavevmode\rowmark{8}{R}世尊說這個，那些悅意的比丘歡喜世尊的所說。(198)\par
+荒林經第七終了。\par
+\switchcolumn*
+\end{paracol}
+\vspace{2mm}{\sffamily\bfseries\small 增壹阿含45品3經[佛光本403經/9法]}\ {\sffamily\scriptsize (馬王品)(莊春江標點)}\par
+聞如是\footnote{「如是我聞(SA/DA)；我聞如是(MA)；聞如是(AA)」，南傳作「被我這麼聽聞」(Evaṃ me sutaṃ)，菩提比丘長老英譯為「這樣我聽到」(Thus have I heard)。按：「如是我聞」，依今日的習慣，「我」成為主詞，「聞」為動詞，但原文「我」為工具格，「聞」為過去分詞，兩者的表達模式都是古文沒有的。又，「如是我聞……歡喜奉行。」的經文格式，依印順法師的考定，應該是在《增一阿含》或《增支部》成立的時代才形成的(《原始佛教聖典之集成》p.9)，南傳《相應部》多數經只簡略地指出發生地點，應該是比較早期的風貌。}：\par
+一時\footnote{「一時」，南傳作「有一次」(ekaṃ samayaṃ，逐字譯為「一-時」)，菩提比丘長老英譯為「有一次」(On one occasion)。}，佛\footnote{「佛；佛陀；覺者」(buddho)，菩提比丘長老英譯為「開化者」(the Enlightened One)。}在舍衛國祇樹給孤獨園。\par
+爾時，世尊\footnote{「世尊；眾祐」，南傳作「世尊」(bhagavā，音譯為「婆伽婆；婆伽梵；薄伽梵」，義譯為「有幸者」，古譯為「尊祐」)，菩提比丘長老英譯為「幸福者」(the Blessed One)。請參看拙文《學佛的基本認識》〈世尊譯詞的探討〉。}告諸比丘\footnote{「比丘」(bhikkhu，義譯為「乞食者」)，女性音譯為「比丘尼」(bhikkhunī)，菩提比丘長老英譯照錄不譯。按：「比丘」與「乞食者」(bhikkhaka)在通俗話語中是同義詞，但佛教中的「比丘」有其特定條件與意義，形成「比丘」是「乞食者」，但「乞食者」不一定都是「比丘」。另外，「比丘」的台語發音，與巴利原音幾乎等同，玄奘法師則音譯為「苾芻」。}：\par
+「若有比丘依村落住，善法消\{滅\}[減]，惡法遂增，彼比丘當作是學：『我今在村落居止，惡法遂增，善法漸減，念不專一，不得盡有漏\footnote{「有漏」(bhavāsavo)，菩提比丘長老英譯為「存在的污點」(the taint of being)。按：「有」(bhava)，為愛、取、有的「有」，《破斥猶豫》以「對色、無色界的欲貪」(rupārūpabhave chandarāgo, MN.2)解說。}，不至無為\footnote{(1)「有為；有為法；壞有(SA.64)」，南傳作「有為(的)」(saṅkhatā)，菩提比丘長老英譯為「有條件的；為條件所支配的」(conditioned)。按：《顯揚真義》以「以緣會合後所作的」(paccayehi samāgantvā kataṃ, SN.12.20)解說。\par (2)「無為；無為法」，南傳作「無為(的)」(asaṅkhataṃ)，菩提比丘長老英譯為「無條件的」(the unconditioned)。按：「無條件的」顯然指「無產生來生」的條件，亦即涅槃，《顯揚真義》以「不被做的；不造作的」(akataṃ, SN.43.1)解說。\par (3)「無為處(SA/AA)；泥洹(DA/AA)；無為之處/無為之境/無為之地/泥曰(AA)」，為「涅槃」(nibbāna)的另譯。另外，「寂滅、寂靜、清涼、無極、無為、滅界、息跡滅度」皆為其同義詞。}安隱之處，我所得衣被、飲食、床臥具、病瘦醫藥勞苦乃獲。』彼比丘當作是學：『吾今住此村落之中，惡法遂增，善法消\{滅\}[減]，我亦不以衣被、飲食、床臥具、醫藥故，來作沙門，吾所求願者，今不獲果。』又，彼比丘當遠離村落去。\par
+若復有比丘依村落住，善法增益，惡法消滅，所得衣\{裳\}[被]、飲食、床臥具勤勞乃獲，彼比丘當作是學：『我今依此村落住，善法增益，惡法消滅，所得供養之具勤勞乃得，\{有\}[又]，我不以衣被故出家學道，修於梵行，我所學道求願者必成其法，應當盡形壽承事供養。』」\par
+爾時，世尊便說偈曰：\par
+「衣被及飲食，床\{臥\}[具]及所安，不應貪著想，亦莫來此世。\par
+不以衣被故，出家而學道，所以學道者，必果其所願。\par
+比丘尋應時，盡形住彼村，於彼般涅槃\footnote{(1)「般涅槃；得涅槃(GA)；般泥洹(DA)」，南傳作「般涅槃」(parinibbānaṃ，名詞，另譯為「圓寂；完全涅槃；遍涅槃」)，菩提比丘長老英譯為「最後的涅槃」(final nibbāna)。\par (2)「般涅槃；入涅槃(GA)」，南傳作「般涅槃」(parinibbāyati, parinibbāti，動詞)，菩提比丘長老英譯為「達到最後的涅槃」(attained final nibbāna)。}，盡其命根本。\par
+是時，彼比丘若在人間靜處所遊之村，善法增益，惡法自滅，彼比丘盡形壽住彼村中，不應遠遊。」\par
+是時，阿難白世尊言：\par
+「如來\footnote{「如來」(tathāgato，音譯為「多陀阿伽度；多薩阿竭」)，菩提比丘長老英譯照錄不譯，其含意可以指佛陀，也可以是世俗語言中生死流轉的生命主體，參看《如來藏之研究》p.12。}常不說四大\footnote{(1)「四大」(cātummahābhūta)，即「四大之種；四大種」，「大」為「大種」(mahābhūta)的簡略，菩提比丘長老英譯為「大元素」(great elements)。按：依MA.30，四大指地(堅)水(潤)火(熱)風(動)。《大毘婆沙論》說，問：云何大義？云何種義？答：能減能增能損能益，體有起盡是為種義；體相形量遍諸方域，成大事業是為大義。\par (2)「四大造色(SA)；四大造/四大造為色(MA)；四大所造色(AA)」，南傳作「四大之所造色」(catunnañca mahābhūtānaṃ upādāya rūpaṃ)，菩提比丘長老英譯為「出自四大元素的色」(the form derived from the four great elements)。按：「所造」(upādāya)，另譯為「執取後；取著的」。}依食得存，亦依於心所念法？諸善之法依心而生？又，彼比丘依村落住，勞苦精神乃求衣食，彼云何生善法，住彼村落而不遠遊？」\par
+佛告阿難：\par
+「衣被、飯食、床臥具、病瘦醫藥有三種\footnote{「藥有三種」，《摩訶僧祇律》：「若風病者當用油脂治，熱病者當用酥治，水病者當用蜜治，雜病者當盡用上三種藥治。」《大莊嚴論經》：「譬如三種藥，對治風、冷、熱。」《大般涅槃經》：「合三種藥，酥、乳、石蜜。」}，若復比丘專念四事供養，所欲不果，此依是苦。若復興知足之心，不起想著，諸天、人民代其歡喜，又，比丘！當作是學，我由此故而說此義。\par
+是故，阿難！比丘當念少欲知足。如是，阿難！[當作是學。」\par
+爾時，阿難]聞佛所說，歡喜奉行。\par
+\clearpage{\sffamily\bfseries 巴利語經文}\par\small\setlength{\parindent}{0pt}\begin{multicols}{2}
+MN.17/(7) Vanapatthasuttaṃ\par
+190. Evaṃ me sutaṃ– ekaṃ samayaṃ bhagavā sāvatthiyaṃ viharati jetavane anāthapiṇḍikassa ārāme. Tatra kho bhagavā bhikkhū āmantesi– “bhikkhavo”ti. “Bhadante”ti te bhikkhū bhagavato paccassosuṃ. Bhagavā etadavoca– “vanapatthapariyāyaṃ vo, bhikkhave, desessāmi, taṃ suṇātha, sādhukaṃ manasikarotha, bhāsissāmī”ti. “Evaṃ, bhante”ti kho te bhikkhū bhagavato paccassosuṃ. Bhagavā etadavoca–\par
+191. “Idha, bhikkhave, bhikkhu aññataraṃ vanapatthaṃ upanissāya viharati. Tassa taṃ vanapatthaṃ upanissāya viharato anupaṭṭhitā ceva sati na upaṭṭhāti, asamāhitañca cittaṃ na samādhiyati, aparikkhīṇā ca āsavā na parikkhayaṃ gacchanti, ananuppattañca anuttaraṃ yogakkhemaṃ nānupāpuṇāti. Ye ca kho ime pabbajitena jīvitaparikkhārā samudānetabbā– cīvarapiṇḍapātasenāsanagilānappaccayabhesajjaparikkhārā– te kasirena samudāgacchanti. Tena, bhikkhave, bhikkhunā iti paṭisañcikkhitabbaṃ ‘ahaṃ kho imaṃ vanapatthaṃ upanissāya viharāmi, tassa me imaṃ vanapatthaṃ upanissāya viharato anupaṭṭhitā ceva sati na upaṭṭhāti, asamāhitañca cittaṃ na samādhiyati, aparikkhīṇā ca āsavā na parikkhayaṃ gacchanti, ananuppattañca anuttaraṃ yogakkhemaṃ nānupāpuṇāmi. Ye ca kho ime pabbajitena jīvitaparikkhārā samudānetabbā– cīvarapiṇḍapātasenāsanagilānappaccayabhesajjaparikkhārā– te kasirena samudāgacchantī’ti. Tena, bhikkhave, bhikkhunā rattibhāgaṃ vā divasabhāgaṃ vā tamhā vanapatthā pakkamitabbaṃ, na vatthabbaṃ.\par
+192. “Idha pana, bhikkhave, bhikkhu aññataraṃ vanapatthaṃ upanissāya viharati. Tassa taṃ vanapatthaṃ upanissāya viharato anupaṭṭhitā ceva sati na upaṭṭhāti, asamāhitañca cittaṃ na samādhiyati, aparikkhīṇā ca āsavā na parikkhayaṃ gacchanti, ananuppattañca anuttaraṃ yogakkhemaṃ nānupāpuṇāti. Ye ca kho ime pabbajitena jīvitaparikkhārā samudānetabbā– cīvarapiṇḍapātasenāsanagilāna-ppaccayabhesajjaparikkhārā– te appakasirena samudāgacchanti. Tena bhikkhave, bhikkhunā iti paṭisañcikkhitabbaṃ– ‘ahaṃ kho imaṃ vanapatthaṃ upanissāya viharāmi. Tassa me imaṃ vanapatthaṃ upanissāya viharato anupaṭṭhitā ceva sati na upaṭṭhāti asamāhitañca cittaṃ na samādhiyati, aparikkhīṇā ca āsavā na parikkhayaṃ gacchanti, ananuppattañca anuttaraṃ yogakkhemaṃ nānupāpuṇāmi. Ye ca kho ime pabbajitena jīvitaparikkhārā samudānetabbā– cīvarapiṇḍapātasenāsanagilāna-ppaccayabhesajjaparikkhārā– te appakasirena samudāgacchanti. Na kho panāhaṃ cīvarahetu agārasmā anagāriyaṃ pabbajito na piṇḍapātahetu …pe… na senāsanahetu …pe… na gilānappaccayabhesajjaparikkhārahetu agārasmā anagāriyaṃ pabbajito. Atha ca pana me imaṃ vanapatthaṃ upanissāya viharato anupaṭṭhitā ceva sati na upaṭṭhāti, asamāhitañca cittaṃ na samādhiyati, aparikkhīṇā ca āsavā na parikkhayaṃ gacchanti, ananuppattañca anuttaraṃ yogakkhemaṃ nānupāpuṇāmī’ti. Tena, bhikkhave, bhikkhunā saṅkhāpi tamhā vanapatthā pakkamitabbaṃ, na vatthabbaṃ.\par
+193. “Idha pana, bhikkhave, bhikkhu aññataraṃ vanapatthaṃ upanissāya viharati. Tassa taṃ vanapatthaṃ upanissāya viharato anupaṭṭhitā ceva sati upaṭṭhāti, asamāhitañca cittaṃ samādhiyati, aparikkhīṇā ca āsavā parikkhayaṃ gacchanti, ananuppattañca anuttaraṃ yogakkhemaṃ anupāpuṇāti. Ye ca kho ime pabbajitena jīvitaparikkhārā samudānetabbā– cīvarapiṇḍapātasenāsanagilānappaccaya-bhesajjaparikkhārā, te kasirena samudāgacchanti. Tena, bhikkhave, bhikkhunā iti paṭisañcikkhitabbaṃ ‘ahaṃ kho imaṃ vanapatthaṃ upanissāya viharāmi. Tassa me imaṃ vanapatthaṃ upanissāya viharato anupaṭṭhitā ceva sati upaṭṭhāti asamāhitañca cittaṃ samādhiyati, aparikkhīṇā ca āsavā parikkhayaṃ gacchanti, ananuppattañca anuttaraṃ yogakkhemaṃ anupāpuṇāmi. Ye ca kho ime pabbajitena jīvitaparikkhārā samudānetabbā– cīvarapiṇḍapātasenāsanagilānappaccayabhesajjaparikkhārā– te kasirena samudāgacchanti. Na kho panāhaṃ cīvarahetu agārasmā anagāriyaṃ pabbajito, na piṇḍapātahetu …pe… na senāsanahetu …pe… na gilānappaccayabhesajjaparikkhārahetu agārasmā anagāriyaṃ pabbajito Atha ca pana me imaṃ vanapatthaṃ upanissāya viharato anupaṭṭhitā ceva sati upaṭṭhāti, asamāhitañca cittaṃ samādhiyati, aparikkhīṇā ca āsavā parikkhayaṃ gacchanti, ananuppattañca anuttaraṃ yogakkhemaṃ anupāpuṇāmī’ti. Tena, bhikkhave, bhikkhunā saṅkhāpi tasmiṃ vanapatthe vatthabbaṃ, na pakkamitabbaṃ.\par
+194. “Idha pana, bhikkhave, bhikkhu aññataraṃ vanapatthaṃ upanissāya viharati. Tassa taṃ vanapatthaṃ upanissāya viharato anupaṭṭhitā ceva sati upaṭṭhāti, asamāhitañca cittaṃ samādhiyati, aparikkhīṇā ca āsavā parikkhayaṃ gacchanti, ananuppattañca anuttaraṃ yogakkhemaṃ anupāpuṇāti. Ye ca kho ime pabbajitena jīvitaparikkhārā samudānetabbā– cīvarapiṇḍapātasenāsanagilānappaccayabhesajja-parikkhārā– te appakasirena samudāgacchanti. Tena, bhikkhave, bhikkhunā iti paṭisañcikkhitabbaṃ– ‘ahaṃ kho imaṃ vanapatthaṃ upanissāya viharāmi. Tassa me imaṃ vanapatthaṃ upanissāya viharato anupaṭṭhitā ceva sati upaṭṭhāti asamāhitañca cittaṃ samādhiyati, aparikkhīṇā ca āsavā parikkhayaṃ gacchanti, ananuppattañca anuttaraṃ yogakkhemaṃ anupāpuṇāmi. Ye ca kho ime pabbajitena jīvitaparikkhārā samudānetabbā– cīvarapiṇḍapātasenāsanagilānappaccayabhesajjaparikkhārā– te appakasirena samudāgacchantī’ti Tena, bhikkhave, bhikkhunā yāvajīvampi tasmiṃ vanapatthe vatthabbaṃ, na pakkamitabbaṃ.\par
+195. “Idha, bhikkhave, bhikkhu aññataraṃ gāmaṃ upanissāya viharati …pe… aññataraṃ nigamaṃ upanissāya viharati …pe… aññataraṃ nagaraṃ upanissāya viharati …pe… aññataraṃ janapadaṃ upanissāya viharati …pe… aññataraṃ puggalaṃ upanissāya viharati. Tassa taṃ puggalaṃ upanissāya viharato anupaṭṭhitā ceva sati na upaṭṭhāti, asamāhitañca cittaṃ na samādhiyati, aparikkhīṇā ca āsavā na parikkhayaṃ gacchanti, ananuppattañca anuttaraṃ yogakkhemaṃ nānupāpuṇāti. Ye ca kho ime pabbajitena jīvitaparikkhārā samudānetabbā– cīvarapiṇḍapātasenāsana-gilānappaccayabhesajjaparikkhārā– te kasirena samudāgacchanti. Tena, bhikkhave, bhikkhunā iti paṭisañcikkhitabbaṃ– ‘ahaṃ kho imaṃ puggalaṃ upanissāya viharāmi. Tassa me imaṃ puggalaṃ upanissāya viharato anupaṭṭhitā ceva sati na upaṭṭhāti, asamāhitañca cittaṃ na samādhiyati, aparikkhīṇā ca āsavā na parikkhayaṃ gacchanti, ananuppattañca anuttaraṃ yogakkhemaṃ nānupāpuṇāmi. Ye ca kho ime pabbajitena jīvitaparikkhārā samudānetabbā– cīvarapiṇḍapātasenāsanagilānappaccayabhesajja-parikkhārā– te kasirena samudāgacchantī’ti. Tena, bhikkhave, bhikkhunā rattibhāgaṃ vā divasabhāgaṃ vā so puggalo anāpucchā pakkamitabbaṃ, nānubandhitabbo.\par
+196. “Idha pana, bhikkhave, bhikkhu aññataraṃ puggalaṃ upanissāya viharati. Tassa taṃ puggalaṃ upanissāya viharato anupaṭṭhitā ceva sati na upaṭṭhāti, asamāhitañca cittaṃ na samādhiyati, aparikkhīṇā ca āsavā na parikkhayaṃ gacchanti, ananuppattañca anuttaraṃ yogakkhemaṃ nānupāpuṇāti. Ye ca kho ime pabbajitena jīvitaparikkhārā samudānetabbā– cīvarapiṇḍapātasenāsanagilānappaccaya-bhesajjaparikkhārā, te appakasirena samudāgacchanti. Tena, bhikkhave, bhikkhunā iti paṭisañcikkhitabbaṃ– ‘ahaṃ kho imaṃ puggalaṃ upanissāya viharāmi. Tassa me imaṃ puggalaṃ upanissāya viharato anupaṭṭhitā ceva sati na upaṭṭhāti, asamāhitañca cittaṃ na samādhiyati, aparikkhīṇā ca āsavā na parikkhayaṃ gacchanti, ananuppattañca anuttaraṃ yogakkhemaṃ nānupāpuṇāmi. Ye ca kho ime pabbajitena jīvitaparikkhārā samudānetabbā– cīvarapiṇḍapātasenāsanagilānappaccaya-bhesajjaparikkhārā te appakasirena samudāgacchanti. Na kho panāhaṃ cīvarahetu agārasmā anagāriyaṃ pabbajito, na piṇḍapātahetu …pe… na senāsanahetu …pe… na gilānappaccayabhesajjaparikkhārahetu agārasmā anagāriyaṃ pabbajito. Atha ca pana me imaṃ puggalaṃ upanissāya viharato anupaṭṭhitā ceva sati na upaṭṭhāti, asamāhitañca cittaṃ na samādhiyati, aparikkhīṇā ca āsavā na parikkhayaṃ gacchanti, ananuppattañca anuttaraṃ yogakkhemaṃ nānupāpuṇāmī’ti. Tena, bhikkhave, bhikkhunā saṅkhāpi so puggalo āpucchā pakkamitabbaṃ, nānubandhitabbo.\par
+197. “Idha pana, bhikkhave, bhikkhu aññataraṃ puggalaṃ upanissāya viharati. Tassa taṃ puggalaṃ upanissāya viharato anupaṭṭhitā ceva sati upaṭṭhāti, asamāhitañca cittaṃ samādhiyati, aparikkhīṇā ca āsavā parikkhayaṃ gacchanti, ananuppattañca anuttaraṃ yogakkhemaṃ anupāpuṇāti. Ye ca kho ime pabbajitena jīvitaparikkhārā samudānetabbā– cīvarapiṇḍapātasenāsanagilānappaccaya-bhesajjaparikkhārā– te kasirena samudāgacchanti. Tena, bhikkhave, bhikkhunā iti paṭisañcikkhitabbaṃ– ‘ahaṃ kho imaṃ puggalaṃ upanissāya viharāmi. Tassa me imaṃ puggalaṃ upanissāya viharato anupaṭṭhitā ceva sati upaṭṭhāti, asamāhitañca cittaṃ samādhiyati, aparikkhīṇā ca āsavā parikkhayaṃ gacchanti, ananuppattañca anuttaraṃ yogakkhemaṃ anupāpuṇāmi. Ye ca kho ime pabbajitena jīvitaparikkhārā samudānetabbā– cīvarapiṇḍapātasenāsanagilānappaccayabhesajjaparikkhārā– te kasirena samudāgacchanti. Na kho panāhaṃ cīvarahetu agārasmā anagāriyaṃ pabbajito, na piṇḍapātahetu …pe… na senāsanahetu …pe… na gilānappaccayabhesajjaparikkhārahetu agārasmā anagāriyaṃ pabbajito. Atha ca pana me imaṃ puggalaṃ upanissāya viharato anupaṭṭhitā ceva sati upaṭṭhāti, asamāhitañca cittaṃ samādhiyati, aparikkhīṇā ca āsavā parikkhayaṃ gacchanti, ananuppattañca anuttaraṃ yogakkhemaṃ anupāpuṇāmī’ti. Tena, bhikkhave, bhikkhunā saṅkhāpi so puggalo anubandhitabbo, na pakkamitabbaṃ.\par
+198. “Idha pana, bhikkhave, bhikkhu aññataraṃ puggalaṃ upanissāya viharati. Tassa taṃ puggalaṃ upanissāya viharato anupaṭṭhitā ceva sati upaṭṭhāti, asamāhitañca cittaṃ samādhiyati, aparikkhīṇā ca āsavā parikkhayaṃ gacchanti ananuppattañca anuttaraṃ yogakkhemaṃ anupāpuṇāti. Ye ca kho ime pabbajitena jīvitaparikkhārā samudānetabbā– cīvarapiṇḍapātasenāsanagilānappaccayabhesajja-parikkhārā– te appakasirena samudāgacchanti. Tena, bhikkhave, bhikkhunā iti paṭisañcikkhitabbaṃ– ‘ahaṃ kho imaṃ puggalaṃ upanissāya viharāmi Tassa me imaṃ puggalaṃ upanissāya viharato anupaṭṭhitā ceva sati upaṭṭhāti, asamāhitañca cittaṃ samādhiyati, aparikkhīṇā ca āsavā parikkhayaṃ gacchanti, ananuppattañca anuttaraṃ yogakkhemaṃ anupāpuṇāmi. Ye ca kho ime pabbajitena jīvitaparikkhārā samudānetabbā– cīvarapiṇḍapātasenāsanagilānappaccayabhesajjaparikkhārā– te appakasirena samudāgacchantī’ti. Tena, bhikkhave, bhikkhunā yāvajīvampi so puggalo anubandhitabbo, na pakkamitabbaṃ, api panujjamānenapī”ti.\par
+Idamavoca bhagavā. Attamanā te bhikkhū bhagavato bhāsitaṃ abhinandunti.\par
+Vanapatthasuttaṃ niṭṭhitaṃ sattamaṃ.\par
+\end{multicols}
+\end{document}

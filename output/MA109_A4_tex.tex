@@ -1,0 +1,131 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=9mm,bottom=13mm,left=11mm,right=9mm,footskip=6mm]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{paracol}
+\usepackage{multicol}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\setCJKmainfont{Noto Serif CJK TC}
+\setCJKsansfont{Noto Sans CJK TC}
+\xeCJKsetup{AutoFallBack=true}
+\linespread{1.25}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.2em}
+\setlength{\columnsep}{6mm}
+\setlength{\columnseprule}{0.4pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\cfoot{\sffamily\scriptsize 中阿含109經\ \ --\ \ \thepage\,/\,\pageref{LastPage}}
+% 頁尾註：無襯線、9pt、灰色細線，與經文區隔
+% 註文行距 13pt（原為 12.5pt×\linespread 1.25 ≈ 15.6pt）：字級不變，註釋區較緊湊
+\renewcommand{\footnotesize}{\linespread{1}\fontsize{9}{13}\selectfont}
+% 註釋區可用到整欄高（LaTeX 預設上限 8in）。超過上限的註會被延到後頁，
+% paracol 再把延後的註放進另一欄／前一頁——實測 MA102～105 共 38 條註文不在註號那頁。
+\dimen\footins=\textheight
+\renewcommand{\footnoterule}{\vspace*{1mm}\hrule width\columnwidth height .6pt\vspace*{1mm}}
+\footnotelayout{c}
+% 版面自檢：列起點與註號／註文所在頁寫入 .aux（build.py 讀取，用來對齊分頁並檢查註釋是否同頁）
+\newcommand{\RM}[3]{}\newcommand{\FM}[2]{}\newcommand{\FT}[2]{}
+\newcount\fnk
+\makeatletter
+\newcommand{\rowmark}[2]{\write\@auxout{\string\RM{#1}{#2}{\thepage}}}
+\renewcommand\@makefnmark{\hbox{\global\advance\fnk\@ne
+  \edef\x{\write\@auxout{\string\FM{\the\fnk}{\noexpand\thepage}}}\x\@textsuperscript{\normalfont\@thefnmark}}}
+\renewcommand\@makefntext[1]{\sffamily\footnotesize\noindent
+  \edef\x{\write\@auxout{\string\FT{\the\fnk}{\noexpand\thepage}}}\x\hbox{\@textsuperscript{\normalfont\@thefnmark}}\,#1}
+\makeatother
+\newcommand{\rown}[1]{{\sffamily\bfseries\footnotesize [#1]\,}}
+\newcommand{\xref}[1]{{\sffamily\scriptsize\color[gray]{.3}#1}\par\nopagebreak}
+\begin{document}
+\sloppy
+
+{\sffamily\bfseries\Large 中阿含109經}\hfill{\sffamily\footnotesize 南北傳逐段對讀}\par
+{\sffamily\scriptsize 北傳:中阿含109經 ／ 南傳:增支部10集54經　｜　關涉主題：生活/自我推量反省、選擇依住處‧譬喻/如火燒頭衣}\par
+{\sffamily\fontsize{6.5}{8}\selectfont\color[gray]{.25} 經文、標點、註釋、比對：莊春江讀經站，CC BY-NC-SA 4.0（姓名標示－非商業性－相同方式分享）；本版僅變更版面排列（改作），亦以相同授權釋出。https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant}\par\vspace{1mm}\hrule\vspace{1mm}
+\begin{paracol}{2}
+{\sffamily\bfseries\small 北傳　中阿含109經/自觀心經(上)}\switchcolumn{\sffamily\bfseries\small 南傳　增支部10集54經/止經}\switchcolumn*
+\noindent\rowmark{1}{L}\rown{1}
+我聞如是\footnote{「如是我聞(SA/DA)；我聞如是(MA)；聞如是(AA)」，南傳作「被我這麼聽聞」(Evaṃ me sutaṃ)，菩提比丘長老英譯為「這樣我聽到」(Thus have I heard)。按：「如是我聞」，依今日的習慣，「我」成為主詞，「聞」為動詞，但原文「我」為工具格，「聞」為過去分詞，兩者的表達模式都是古文沒有的。又，「如是我聞……歡喜奉行。」的經文格式，依印順法師的考定，應該是在《增一阿含》或《增支部》成立的時代才形成的(《原始佛教聖典之集成》p.9)，南傳《相應部》多數經只簡略地指出發生地點，應該是比較早期的風貌。}：\par
+一時\footnote{「一時」，南傳作「有一次」(ekaṃ samayaṃ，逐字譯為「一-時」)，菩提比丘長老英譯為「有一次」(On one occasion)。}，佛\footnote{「佛；佛陀；覺者」(buddho)，菩提比丘長老英譯為「開化者」(the Enlightened One)。}遊舍衛國，在勝林給孤獨園。\par
+爾時，世尊\footnote{「世尊；眾祐」，南傳作「世尊」(bhagavā，音譯為「婆伽婆；婆伽梵；薄伽梵」，義譯為「有幸者」，古譯為「尊祐」)，菩提比丘長老英譯為「幸福者」(the Blessed One)。請參看拙文《學佛的基本認識》〈世尊譯詞的探討〉。}告諸比丘\footnote{「比丘」(bhikkhu，義譯為「乞食者」)，女性音譯為「比丘尼」(bhikkhunī)，菩提比丘長老英譯照錄不譯。按：「比丘」與「乞食者」(bhikkhaka)在通俗話語中是同義詞，但佛教中的「比丘」有其特定條件與意義，形成「比丘」是「乞食者」，但「乞食者」不一定都是「比丘」。另外，「比丘」的台語發音，與巴利原音幾乎等同，玄奘法師則音譯為「苾芻」。}：\par
+\switchcolumn
+\leavevmode\rowmark{1}{R}\xref{〔編者〕（南傳無對應：北傳的緣起套語）}
+\switchcolumn*
+\noindent\rowmark{2}{L}\rown{2}
+「若有比丘不能善觀於他心者，當自善觀察於己心，應學如是。云何比丘善自觀心？比丘者，若有此觀，必多所饒益\footnote{「以義饒益(SA)；得義饒益/利義饒益(MA)」，南傳作「伴隨利益的」(atthasaṃhitaṃ)，菩提比丘長老英譯為「有益的」(beneficial)。「饒益」：令人受益(《漢語詞典》)。}：『我為得內止\footnote{「內止/內行止(MA)；止(AA)」，南傳作「內心止」(ajjhattaṃ cetosamathassa)，菩提比丘長老老英譯為「心內在的平靜」(internal serenity of mind, AN/MN)。按：《滿足希求》以「定的業處」(samādhikammaṭṭhānassa, AN.6.16)解說，「止」(samatha)，音譯為「奢摩他」。}，不得最上慧觀法\footnote{「得最上慧觀法(MA)」，南傳作「觀法增上慧的得到者」(lābhī…adhipaññādhammavipassanāya)，菩提比丘長老英譯為「獲得洞察入現象的較高智慧」(gain the higher wisdom of insight into phenomena, AN/MN)。按：《滿足希求》以「為作、掌握觀智」(saṅkhārapariggahavipassanāñāṇassa, AN.9.4)解說，「觀」(vipassanāya)，音譯為「毘婆舍那」。}耶？我為得最上慧觀法，不得內止耶？我為不得內止，亦不得最上慧觀法耶？我為得內止，亦得最上慧觀法耶？』\par
+\switchcolumn
+\leavevmode\rowmark{2}{R}\xref{〔編者〕南傳多出「鏡中省察面相」的譬喻}
+「比丘\footnote{「比丘」(bhikkhu，義譯為「乞食者」)，女性音譯為「比丘尼」(bhikkhunī)，菩提比丘長老英譯照錄不譯。按：「比丘」與「乞食者」(bhikkhaka)在通俗話語中是同義詞，但佛教中的「比丘」有其特定條件與意義，形成「比丘」是「乞食者」，但「乞食者」不一定都是「比丘」。另外，「比丘」的台語發音，與巴利原音幾乎等同，玄奘法師則音譯為「苾芻」。}們！如果比丘不是他心法門的熟練者，那時：『我將是自心法門的熟練者。』比丘們！應該被你們這麼學。\par
+比丘們！而怎樣比丘是自心法門的熟練者？比丘們！猶如年輕年少的、喜好裝飾之類的女子或男子，當在鏡中，或在遍淨、潔淨、清澈的水鉢中省察自己的面相時，在那裡，如果看見塵垢或污穢，就為了他的塵垢或污穢的捨斷努力。在那裡，如果沒看見塵垢或污穢，以那個，就成為悅意的、意向圓滿的\footnote{「意向圓滿的」(paripuṇṇasaṅkappo)，菩提比丘長老英譯為「他們的願望已實現」(their wish fulfilled)，Maurice Walshe先生英譯為「滿足於已達到他的目標」(satisfied at having attained his end)。按：「意向」(saṅkappo)，另譯為「思惟；思念；思；(意)志」，《破斥猶豫》說，想：當我聽聞聖難達葛法的教導時，願就在那個座位上證須陀洹果者，她作證須陀洹；斯陀含果、阿那含果、阿羅漢果者亦然，因而佛陀說：是悅意的，同時也是意向圓滿(MN.146)。《吉祥悅意》以「意向已完成」(pariyositasaṅkappo, DN.25)解說。}：『確實是我的利得，確實是我的遍純淨的。』[MN.15]同樣的，比丘們！比丘的省察在諸善法上是多助益的：『我是內心止的得到者嗎？非內心止的得到者嗎？我是觀法增上慧的得到者嗎？非觀法增上慧的得到者嗎？』\par
+\switchcolumn*
+\noindent\rowmark{3}{L}\rown{3}
+若比丘觀已，則知：『我得內止，不得最上慧觀法。』者，彼比丘得內止已，當求最上慧觀法。彼於後時，得內止，亦得最上慧觀法。\par
+\switchcolumn
+\leavevmode\rowmark{3}{R}比丘們！如果當比丘省察時，這麼知道：『我是內心止的得到者，非觀法增上慧的得到者。』比丘們！以那個，在內心止上住立後，在觀法增上慧上努力應該被比丘做，他過些時候是內心止的得到者，同時也是觀法增上慧的得到者。\par
+\switchcolumn*
+\noindent\rowmark{4}{L}\rown{4}
+若比丘觀已，則知：『我得最上慧觀法，不得內止。』者，彼比丘住最上慧觀法已，當求內止。彼於後時，得最上慧觀法，亦得內止。\par
+\switchcolumn
+\leavevmode\rowmark{4}{R}比丘們！如果當比丘省察時，這麼知道：『我是觀法增上慧的得到者，非內心止的得到者。』比丘們！以那個，在觀法增上慧上住立後，在內心止上努力應該被比丘做，他過些時候是觀法增上慧的得到者，同時也是內心止的得到者。\par
+\switchcolumn*
+\noindent\rowmark{5}{L}\rown{5}
+\xref{〔編者〕北傳與南傳都有「衣或頭已被燒」的譬喻}
+若比丘觀已，則知：『我不得內止，亦不得最上慧觀法。』者，如是，比丘不得此善法，為欲得故，便以速求方便，學極精勤，正念、正智，忍不令退。猶人為火燒頭燒衣\footnote{「頭衣燒然/火燒頭衣(SA)；火燒頭燒衣(MA)」，南傳作「當衣服或頭已被燒時」(Āditte……cele vā sīse vā)，或「衣服已被燒，或頭已被燒」(ādittacelo vā ādittasīso vā)，菩提比丘長老英譯為「衣服或頭已著火」(clothes or head had caught fire)。}，急求方便救頭、救衣，如是，比丘不得此善法，為欲得故，便以速求方便，學極精勤，正念、正智，忍不令退。彼於後時，即得內止，亦得最上慧觀法。\par
+\switchcolumn
+\leavevmode\rowmark{5}{R}比丘們！如果當比丘省察時，這麼知道：『我不是內心止的得到者，不是觀法增上慧的得到者。』比丘們！以那樣，就為了那些善法的得到，極度的\footnote{「極度的」(adhimatto，另譯為「增上」)，菩提比丘長老英譯為「格外的」(extraordinary)。}意欲、精進、勇猛、努力、不畏縮、念、正知應該被比丘做。比丘們！猶如衣服已被燒，或頭已被燒，就為了使他的衣服或頭的熄滅，極度的意欲、精進、勇猛、努力、不畏縮、念、正知應該被做。同樣的，比丘們！以那樣，就為了那些善法的得到，極度的意欲、精進、勇猛、努力、不畏縮、念、正知應該被做。他過些時候是內心止的得到者，同時也是觀法增上慧的得到者。\par
+\switchcolumn*
+\noindent\rowmark{6}{L}\rown{6}
+\xref{〔編者〕北傳在此段末尾才帶到「畜衣與否」；南傳另有一段總說衣服、施食、臥坐處、村落城鎮、地方地區、個人各分「應該／不應該」兩種}
+若比丘觀已，則知：『我得內止，亦得最上慧觀法。』彼比丘住此善法已，當求漏盡智\footnote{「漏盡智(SA/MA/DA)」，南傳作「諸漏的滅盡之智」(āsavānaṃ khayañāṇāya)，智慧髮髻比丘長老英譯為「污染破壞的理解」(knowledge of the destruction of the taints)。按：《顯揚真義》說，當被稱為諸漏已盡，得到阿羅漢果，存在著省察智(paccavekkhaṇañāṇaṃ)，先(paṭhamavāraṃ)有被稱已盡的阿羅漢果生起，再有滅盡智生起的狀態。依此，則與「解脫知見」相當。《破斥猶豫》等說，[此即]阿羅漢道智之意，因為破壞諸漏的阿羅漢道破壞諸漏，在那裡，這個智在那時被完成的狀態(pariyāpannattāti, MN.4/AN.3.59)。又，「盡智」應為「滅盡智」的另譯。}通作證，所以者何？我說不得畜一切衣，亦說得畜一切衣。\par
+\switchcolumn
+\leavevmode\rowmark{6}{R}比丘們！如果當比丘省察時，這麼知道：『我是觀法增上慧的得到者、內心止的得到者。』比丘們！以那個，就在那些善法上住立後，更進一步在諸漏\footnote{(1)「漏；流漏」(āsavaṃ-名詞，āsavati-動詞)，菩提比丘長老英譯為「污染」(taint)。原意是「流出來；漏出來」，引申為「(生死)煩惱」的異名。\par (2)「漏失(DA/AA)；漏(DA)，南傳作「流漏的；流漏者」(avassuto，另譯為「充滿欲貪的；充滿欲貪者」)，智髻比丘長老英譯為「動搖；動心」(moved, MN)，菩提比丘長老英譯為「腐化」(the corrupted, SN)，並解說此字義譯為「流入或洩漏」(flown into, or leaky)，暗示心被雜染滲透，形容詞的avassuta與動詞的「流動」(anussavati, anusavati, savati)，都是基於字根「流動」(su)。按：大致來說，經文中前者(āsava)多用於生死流轉的情形，如對解脫者說「漏盡」，後者多用於六根對六境時的情形。\par (3)「漏法(SA)」，南傳作「流漏法門」(avassutapariyāyañca)，菩提比丘長老英譯為「腐化的解說」(an exposition on the corrupted, SN)。}的滅盡上努力應該被比丘做。\par
+比丘們！我以二種說衣服：應該被使用的及不應該被使用的。比丘們！我也以二種說施食\footnote{「施食」(piṇḍapāta，另譯為「鉢食；托鉢食；乞食(名詞)」)，菩提比丘長老英譯為「施捨的食物」(almsfood)，為「團食」(piṇḍa)與「落；投」(pāta)的複合字，意思是「投入或落入鉢裡的一團團食物」，也就是托鉢時被施捨的食物，今準此譯。}：應該被食用的及不應該被食用的。比丘們！我也以二種說臥坐處：應該被住的及不應該被住的。比丘們！我也以二種說村落、城鎮：應該被依止的及不應該被依止的。比丘們！我也以二種說地方、地區：應該被住的及不應該被住的。比丘們！我也以二種說個人：應該被結交的及不應該被結交的。\par
+\switchcolumn*
+\noindent\rowmark{7}{L}\rown{7}
+\xref{〔編者〕北傳只詳述衣，其餘「飲食、床榻、村邑」以一句帶過；南傳詳述衣服、施食、臥坐處、村落城鎮四項（地方地區未另段詳述）}
+云何衣我說不得畜？若畜衣便增長惡不善法、衰退善法者\footnote{(1)「惡法者」(pāpadhammo, pāpadhammassa)，菩提比丘長老英譯為「壞德者」(of bad character)，或「惡性者；邪惡品德者」(one of evil character)。按：《顯揚真義》等以「劣法者(劣性者)」(lāmakadhammo, SN.35.241/AN.2.49)解說。\par (2)「善法者」(kalyāṇadhammo)，菩提比丘長老英譯為「屬於好品格者」(of good character)。}，如是，衣我說不得畜。\par
+云何衣我說得畜？若畜衣便增長善法、衰退惡不善法者，如是，衣我說得畜。\par
+如衣，飲食、床榻……村邑亦復如是。\par
+\switchcolumn
+\leavevmode\rowmark{7}{R}『比丘們！我以二種說衣服：應該被使用的及不應該被使用的。』而像這樣這個被說，緣於\footnote{「緣；緣於」(paṭicca)，菩提比丘長老英譯為「依於」(in dependence on)。}什麼這個被說？在那裡，凡如果知道衣服：『當我使用這個衣服時，諸不善法增加，諸善法衰退。』像這樣的衣服不應該被使用。在那裡，凡如果知道衣服：『當我使用這個衣服時，諸善法增加，諸不善法衰退。』像這樣的衣服應該被使用。『比丘們！我以二種說衣服：應該被使用的及不應該被使用的。』像這樣，凡那個被說，這是緣於這個被說。[≃MN.114]\par
+『比丘們！我也以二種說施食：應該被食用的及不應該被食用的。』而像這樣這個被說，緣於什麼這個被說？在那裡，凡如果知道施食：『當我食用這個施食時，諸不善法增加，諸善法衰退。』像這樣的施食不應該被食用。在那裡，凡如果知道施食：『當我食用這個施食時，諸不善法衰退，諸善法增加。』像這樣的施食應該被食用。『比丘們！我也以二種說施食：應該被食用的及不應該被食用的。』像這樣，凡那個被說，這是緣於這個被說。\par
+『比丘們！我也以二種說臥坐處：應該被住的及不應該被住的。』而像這樣這個被說，緣於什麼這個被說？在那裡，凡如果知道臥坐處：『當我住這個臥坐處時，諸不善法增加，諸善法衰退。』像這樣的臥坐處不應該被住。在那裡，凡如果知道臥坐處：『當我住這個臥坐處時，諸不善法衰退，諸善法增加。』像這樣的臥坐處應該被住。『比丘們！我也以二種說臥坐處：應該被住的及不應該被住的。』像這樣，凡那個被說，這是緣於這個被說。\par
+『比丘們！我也以二種說村落、城鎮：應該被住的及不應該被住的。』而像這樣這個被說，緣於什麼這個被說？在那裡，凡如果知道村落、城鎮：『當我住這個村落、城鎮時，諸不善法增加，諸善法衰退。』像這樣的村落、城鎮不應該被住。在那裡，凡如果知道村落、城鎮：『當我住這個村落、城鎮時，諸不善法衰退，諸善法增加。』像這樣的村落、城鎮應該被住。『比丘們！我也以二種說村落、城鎮：應該被住的及不應該被住的。』像這樣，凡那個被說，這是緣於這個被說。\par
+\switchcolumn*
+\clearpage
+\noindent\rowmark{8}{L}\rown{8}
+我說不得狎習\footnote{「狎習/所習/習行(MA)」，南傳作(i)「應該被結交；應該被追求；應該被實行」(sevitabbampi, 原形sevati)，智髻比丘長老英譯為「要交往」(to be associated with, MN)，或「應該鍛鍊」(should be cultivates, MN.137/175)，Maurice Walshe先生英譯為「要被追求」(to be pursued, DN.21)，或「(應該)跟隨」(following, DN.31)。菩提比丘長老解說，在上下文指的是「師長」的情況下，譯為「依止」，「衣服、施食」則譯為「使用」，「村落、城鎮、地方、地區」則譯為「住」(AN.10.54)。按：「結交；追求；實行」(sevati)，為一廣義動詞。}一切人，亦說得狎習一切人。\par
+云何人我說不得狎習？若狎習人便增長惡不善法、衰退善法者，如是，人我說不得狎習。\par
+云何人我說得與狎習？若狎習人便增長善法、衰退惡不善法者，如是，人我說得與狎習。\par
+\switchcolumn
+\leavevmode\rowmark{8}{R}比丘們！而當像這樣說：『比丘們！我也以二種說個人：應該被結交的及不應該被結交的。』而像這樣這個被說，緣於什麼這個被說？在那裡，凡如果知道個人：『當我結交這位個人時，諸不善法增加，諸善法衰退。』像這樣的個人不應該被結交。在那裡，凡如果知道個人：『當我結交這位個人時，諸不善法衰退，諸善法增加。』像這樣的個人應該被結交。『比丘們！我也以二種說個人：應該被結交的及不應該被結交的。』像這樣，凡那個被說，這是緣於這個被說。」\par
+\switchcolumn*
+\noindent\rowmark{9}{L}\rown{9}
+彼可習法知如真，不可習法亦知如真。彼可習法、不可習法知如真已，不可習法便不習，可習法便習。彼不可習[法]不習，可習法習已，便增長善法，衰退惡不善法，是謂比丘善自觀心，善自知心，善取善捨。」\par
+佛說如是，彼諸比丘聞佛所說，歡喜奉行。\par
+\switchcolumn
+\leavevmode\rowmark{9}{R}\xref{〔編者〕（南傳無對應：北傳的總結「可習法、不可習法知如真…善取善捨」與結語）}
+\switchcolumn*
+\end{paracol}
+\clearpage{\sffamily\bfseries 巴利語經文}\par\small\setlength{\parindent}{0pt}\begin{multicols}{2}
+AN.10.54/ 4. Samathasuttaṃ\par
+54. “No ce, bhikkhave, bhikkhu paracittapariyāyakusalo hoti, atha ‘sacittapariyāyakusalo bhavissāmī’ti– evañhi vo, bhikkhave, sikkhitabbaṃ.\par
+“Kathañca, bhikkhave, bhikkhu sacittapariyāyakusalo hoti? Seyyathāpi, bhikkhave, itthī vā puriso vā daharo yuvā maṇḍanakajātiko ādāse vā parisuddhe pariyodāte acche vā udapatte sakaṃ mukhanimittaṃ paccavekkhamāno sace tattha passati rajaṃ vā aṅgaṇaṃ vā, tasseva rajassa vā aṅgaṇassa vā pahānāya vāyamati. No ce tattha passati rajaṃ vā aṅgaṇaṃ vā, tenevattamano hoti paripuṇṇasaṅkappo– ‘lābhā vata me, parisuddhaṃ vata me’ti. Evamevaṃ kho, bhikkhave, bhikkhuno paccavekkhaṇā bahukārā hoti kusalesu dhammesu– ‘lābhī nu khomhi ajjhattaṃ cetosamathassa, na nu khomhi lābhī ajjhattaṃ cetosamathassa, lābhī nu khomhi adhipaññādhammavipassanāya, na nu khomhi lābhī adhipaññādhammavipassanāyā’ti.\par
+“Sace, bhikkhave, bhikkhu paccavekkhamāno evaṃ jānāti– ‘lābhīmhi ajjhattaṃ cetosamathassa, na lābhī adhipaññādhammavipassanāyā’ti, tena, bhikkhave, bhikkhunā ajjhattaṃ cetosamathe patiṭṭhāya adhipaññādhammavipassanāya yogo karaṇīyo. So aparena samayena lābhī ceva hoti ajjhattaṃ cetosamathassa lābhī ca adhipaññādhammavipassanāya.\par
+“Sace pana, bhikkhave, bhikkhu paccavekkhamāno evaṃ jānāti – ‘lābhīmhi adhipaññādhammavipassanāya, na lābhī ajjhattaṃ cetosamathassā’ti, tena, bhikkhave bhikkhunā adhipaññādhammavipassanāya patiṭṭhāya ajjhattaṃ cetosamathe yogo karaṇīyo. So aparena samayena lābhī ceva hoti adhipaññādhammavipassanāya lābhī ca ajjhattaṃ cetosamathassa.\par
+“Sace, pana, bhikkhave, bhikkhu paccavekkhamāno evaṃ jānāti – ‘na lābhī ajjhattaṃ cetosamathassa, na lābhī adhipaññādhammavipassanāyā’ti, tena, bhikkhave, bhikkhunā tesaṃyeva kusalānaṃ dhammānaṃ paṭilābhāya adhimatto chando ca vāyāmo ca ussāho ca ussoḷhī ca appaṭivānī ca sati ca sampajaññañca karaṇīyaṃ. Seyyathāpi, bhikkhave, ādittacelo vā ādittasīso vā. Tasseva celassa vā sīsassa vā nibbāpanāya adhimattaṃ chandañca vāyāmañca ussāhañca ussoḷhiñca appaṭivāniñca satiñca sampajaññañca kareyya. Evamevaṃ kho, bhikkhave, tena bhikkhunā tesaṃyeva kusalānaṃ dhammānaṃ paṭilābhāya adhimatto chando ca vāyāmo ca ussāho ca ussoḷhī ca appaṭivānī ca sati ca sampajaññañca karaṇīyaṃ. So aparena samayena lābhī ceva hoti ajjhattaṃ cetosamathassa lābhī ca adhipaññādhammavipassanāya.\par
+“Sace pana, bhikkhave, bhikkhu paccavekkhamāno evaṃ jānāti – ‘lābhīmhi ajjhattaṃ cetosamathassa, lābhī adhipaññādhammavipassanāyā’ti, tena, bhikkhave, bhikkhunā tesuyeva kusalesu dhammesu patiṭṭhāya uttari āsavānaṃ khayāya yogo karaṇīyo.\par
+“Cīvarampāhaṃ, bhikkhave, duvidhena vadāmi– sevitabbampi asevitabbampi. Piṇḍapātampāhaṃ, bhikkhave, duvidhena vadāmi– sevitabbampi asevitabbampi. Senāsanampāhaṃ, bhikkhave, duvidhena vadāmi– sevitabbampi asevitabbampi. Gāmanigamampāhaṃ, bhikkhave, duvidhena vadāmi– sevitabbampi asevitabbampi. Janapadapadesampāhaṃ, bhikkhave, duvidhena vadāmi– sevitabbampi asevitabbampi. Puggalampāhaṃ, bhikkhave, duvidhena vadāmi– sevitabbampi asevitabbampi.\par
+“‘Cīvarampāhaṃ, bhikkhave, duvidhena vadāmi– sevitabbampi asevitabbampī’ti, iti kho panetaṃ vuttaṃ. Kiñcetaṃ paṭicca vuttaṃ? Tattha yaṃ jaññā cīvaraṃ– ‘idaṃ kho me cīvaraṃ sevato akusalā dhammā abhivaḍḍhanti, kusalā dhammā parihāyantī’ti, evarūpaṃ cīvaraṃ na sevitabbaṃ. Tattha yaṃ jaññā cīvaraṃ– ‘idaṃ kho me cīvaraṃ sevato akusalā dhammā parihāyanti, kusalā dhammā abhivaḍḍhantī’ti, evarūpaṃ cīvaraṃ sevitabbaṃ. ‘Cīvarampāhaṃ, bhikkhave, duvidhena vadāmi – sevitabbampi asevitabbampī’ti, iti yaṃ taṃ vuttaṃ, idametaṃ paṭicca vuttaṃ.\par
+“‘Piṇḍapātampāhaṃ, bhikkhave, duvidhena vadāmi– sevitabbampi asevitabbampī’ti, iti kho panetaṃ vuttaṃ. Kiñcetaṃ paṭicca vuttaṃ? Tattha yaṃ jaññā piṇḍapātaṃ– ‘imaṃ kho me piṇḍapātaṃ sevato akusalā dhammā abhivaḍḍhanti, kusalā dhammā parihāyantī’ti, evarūpo piṇḍapāto na sevitabbo. Tattha yaṃ jaññā piṇḍapātaṃ– ‘imaṃ kho me piṇḍapātaṃ sevato akusalā dhammā parihāyanti, kusalā dhammā abhivaḍḍhantī’ti, evarūpo piṇḍapāto sevitabbo. ‘Piṇḍapātampāhaṃ, bhikkhave, duvidhena vadāmi – sevitabbampi asevitabbampī’ti, iti yaṃ taṃ vuttaṃ, idametaṃ paṭicca vuttaṃ.\par
+“‘Senāsanampāhaṃ, bhikkhave, duvidhena vadāmi– sevitabbampi asevitabbampī’ti, iti kho panetaṃ vuttaṃ. Kiñcetaṃ paṭicca vuttaṃ? Tattha yaṃ jaññā senāsanaṃ– ‘idaṃ kho me senāsanaṃ sevato akusalā dhammā abhivaḍḍhanti, kusalā dhammā parihāyantī’ti, evarūpaṃ senāsanaṃ na sevitabbaṃ. Tattha yaṃ jaññā senāsanaṃ– ‘idaṃ kho me senāsanaṃ sevato akusalā dhammā parihāyanti, kusalā dhammā abhivaḍḍhantī’ti, evarūpaṃ senāsanaṃ sevitabbaṃ. ‘Senāsanampāhaṃ, bhikkhave, duvidhena vadāmi– sevitabbampi asevitabbampī’ti, iti yaṃ taṃ vuttaṃ, idametaṃ paṭicca vuttaṃ.\par
+“‘Gāmanigamampāhaṃ, bhikkhave, duvidhena vadāmi– sevitabbampi asevitabbampī’ti, iti kho panetaṃ vuttaṃ. Kiñcetaṃ paṭicca vuttaṃ? Tattha yaṃ jaññā gāmanigamaṃ– ‘imaṃ kho me gāmanigamaṃ sevato akusalā dhammā abhivaḍḍhanti, kusalā dhammā parihāyantī’ti evarūpo gāmanigamo na sevitabbo. Tattha yaṃ jaññā gāmanigamaṃ– ‘imaṃ kho me gāmanigamaṃ sevato akusalā dhammā parihāyanti, kusalā dhammā abhivaḍḍhantī’ti, evarūpo gāmanigamo sevitabbo ‘Gāmanigamampāhaṃ, bhikkhave, duvidhena vadāmi– sevitabbampi asevitabbampī’ti, iti yaṃ taṃ vuttaṃ, idametaṃ paṭicca vuttaṃ.\par
+“‘Janapadapadesampāhaṃ, bhikkhave, duvidhena vadāmi– sevitabbampi asevitabbampī’ti, iti kho panetaṃ vuttaṃ. Kiñcetaṃ paṭicca vuttaṃ? Tattha yaṃ jaññā janapadapadesaṃ– ‘imaṃ kho me janapadapadesaṃ sevato akusalā dhammā abhivaḍḍhanti, kusalā dhammā parihāyantī’ti, evarūpo janapadapadeso na sevitabbo. Tattha yaṃ jaññā janapadapadesaṃ– ‘imaṃ kho me janapadapadesaṃ sevato akusalā dhammā parihāyanti, kusalā dhammā abhivaḍḍhantī’ti, evarūpo janapadapadeso sevitabbo. ‘Janapadapadesampāhaṃ, bhikkhave, duvidhena vadāmi– sevitabbampi asevitabbampī’ti, iti yaṃ taṃ vuttaṃ, idametaṃ paṭicca vuttaṃ.\par
+“‘Puggalampāhaṃ, bhikkhave, duvidhena vadāmi– sevitabbampi asevitabbampī’ti, iti kho panetaṃ vuttaṃ. Kiñcetaṃ paṭicca vuttaṃ? Tattha yaṃ jaññā puggalaṃ– ‘imaṃ kho me puggalaṃ sevato akusalā dhammā abhivaḍḍhanti, kusalā dhammā parihāyantī’ti, evarūpo puggalo na sevitabbo. Tattha yaṃ jaññā puggalaṃ– ‘imaṃ kho me puggalaṃ sevato akusalā dhammā parihāyanti, kusalā dhammā abhivaḍḍhantī’ti, evarūpo puggalo sevitabbo ‘Puggalampāhaṃ, bhikkhave, duvidhena vadāmi– sevitabbampi asevitabbampī’ti, iti yaṃ taṃ vuttaṃ, idametaṃ paṭicca vuttan”ti. Catutthaṃ.\par
+\end{multicols}
+\end{document}

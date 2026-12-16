@@ -43,7 +43,7 @@ if "--plan" in sys.argv:
     sys.exit(0)
 
 
-page = fetch(fetcher.page_url(SID), f"{SID}.htm", expect='id="center"')   # 經文頁必有 #center；否則視為非預期內容
+page = fetch(fetcher.page_url(SID), f"{SID}.htm", expect=('id="center"', "note(this,"))   # 經文頁必有 #center；否則視為非預期內容
 soup = BeautifulSoup(page, "lxml")
 _notes_files = {}
 
@@ -91,6 +91,8 @@ def split_lines(div):
 
 def sutras_from(div, cls):
     out, cur = [], None
+    if div is None:          # 該頁沒有這一區（例如沒有南傳）
+        return out
     for line in split_lines(div):
         t = BeautifulSoup(line, "lxml")
         name = t.select_one("span.sutra_name")
@@ -106,12 +108,30 @@ def sutras_from(div, cls):
     return out
 
 
+def legacy_agama_div(soup):
+    """舊版頁面（無 ExtJS 版面、無 div#center，如 MA108）：北傳全文在 form 內、標題用 <u>、南傳為「無」。
+    轉成與新版相同的 div.agama，讓同一套解析可用。"""
+    form = soup.select_one("form[name=search_form]")
+    if form is None:
+        return None
+    html = "".join(str(c) for c in form.contents).split('<div style="display: none">')[0]
+    html = html.replace("<u>", '<span class="sutra_name">').replace("</u>", "</span>")
+    return BeautifulSoup(f'<div class="agama">{html}</div>', "lxml").select_one("div.agama")
+
+
+LEGACY = soup.select_one("div#center") is None
 sutras = []
-sutras += sutras_from(soup.select_one("div#center div.agama"), "agama")
+sutras += sutras_from(legacy_agama_div(soup) if LEGACY else soup.select_one("div#center div.agama"), "agama")
 sutras += sutras_from(soup.select_one("div#center div.nikaya"), "nikaya")
 pali = None if "--no-pali" in sys.argv else soup.select_one("div#center div.pali")
-subject = (soup.select_one("span.subject") or soup.new_tag("x")).get_text()
-heads = [x.get_text() for x in soup.select("div#north span.agama, div#north span.nikaya")]
+if LEGACY:
+    _form = soup.select_one("form[name=search_form]")
+    _ft = _form.get_text("\n") if _form else ""
+    subject = next((l.strip() for l in _ft.splitlines() if l.strip().startswith("關涉主題")), "")
+    heads = [h.strip() for h in re.findall(r"(?:北傳|南傳):[^\n]+", _ft)]
+else:
+    subject = (soup.select_one("span.subject") or soup.new_tag("x")).get_text()
+    heads = [x.get_text() for x in soup.select("div#north span.agama, div#north span.nikaya")]
 page_title = soup.title.get_text()
 
 
@@ -169,7 +189,10 @@ def load_align(sid):
 
 
 def _rng(v):
-    return tuple(v) if v else None
+    """段落範圍：[起, 迄]；單段可寫 [k]（視為 [k, k]）。"""
+    if not v:
+        return None
+    return (v[0], v[0]) if len(v) == 1 else tuple(v[:2])
 
 
 def check_align(rows, ma, mn):
@@ -244,7 +267,7 @@ def plain_text(p):
 
 ALIGN_ROWS = None if "--auto" in sys.argv else load_align(SID)
 AUTO = False
-HUMAN = bool(ALIGN_ROWS)      # 有人工對照表才算「已審」；否則輸出到 output/auto/（成品仍入版控，但目錄名標明未經人工檢查）
+HUMAN = bool(ALIGN_ROWS) or not any(x["cls"] == "nikaya" for x in sutras)   # 沒有南傳就無對照可審      # 有人工對照表才算「已審」；否則輸出到 output/auto/（成品仍入版控，但目錄名標明未經人工檢查）
 
 
 def cell(s, rng, note):
@@ -368,7 +391,17 @@ html = f'<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>
 (OUT / f"{SID}_A4.html").write_text(html, encoding="utf-8")
 print("wrote", OUT / f"{SID}_A4.html")
 
-if "--tex" in sys.argv:
+if "--tex" in sys.argv and not mn:
+    # 沒有南傳對應的頁面：單欄，頁尾註照常
+    import texout
+    (OUT / f"{SID}_A4_tex.tex").write_text(
+        texout.render_single(sutras, dict(title=page_title, sub="依序排版", footer=page_title, license=LICENSE_LINE,
+                                          head=" ／ ".join(heads) + HEAD_SUBJ)), encoding="utf-8")
+    for _ in range(2):
+        r = subprocess.run(["xelatex", "-interaction=nonstopmode", "-halt-on-error", f"{SID}_A4_tex.tex"],
+                           cwd=OUT, capture_output=True, text=True)
+    print("wrote", OUT / f"{SID}_A4_tex.pdf" if r.returncode == 0 else "xelatex 失敗，見 output/*.log")
+elif "--tex" in sys.argv:
     # 另一後端：LaTeX paracol（真正的頁尾註 + 平行欄）。需 xelatex、paracol、xeCJK
     import texout
     cp = lambda st, rng: [p for _, p in st["paras"][rng[0]:rng[1] + 1]] if rng else []

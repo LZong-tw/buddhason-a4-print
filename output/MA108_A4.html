@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>中阿含108經</title><style>/* A4 對讀版（WeasyPrint）：左北傳／右南傳逐段對照 + 每頁頁尾註；留白壓縮 */
+@page {
+  size: A4; margin: 9mm 9mm 11mm 11mm;
+  counter-reset: footnote;
+  @bottom-center { content: "中阿含100經 ‧ 中部14經　—　" counter(page) " / " counter(pages); font: 7pt "Noto Sans CJK TC"; color: #555; }
+  @footnotes { border-top: .5pt solid #000; margin-top: 1.5mm; padding-top: 1mm; }
+}
+html { font-size: 11pt; }
+body { font-family: "DejaVu Serif","Noto Sans CJK TC",sans-serif; line-height: 1.6; color: #000; margin: 0; text-align: justify; }
+h1, h2, h3 { font-family: "DejaVu Serif","Noto Sans CJK TC",sans-serif; }
+header.cover { margin: 0 0 2mm; padding-bottom: 1mm; border-bottom: 1pt solid #000; }
+h1 { font-size: 14pt; margin: 0; } h1 small { font-size: 9pt; font-weight: normal; }
+.cover p { margin: 0; text-indent: 0; font-size: 8pt; line-height: 1.4; }
+.cover .src { color: #444; font-size: 7pt; }
+p { margin: 0 0 .3em; orphans: 1; widows: 1; }
+p.i { text-indent: 2em; } p.h { text-indent: 0; }
+p.xref { font-size: 8.5pt; color: #444; text-indent: 0; margin-bottom: .2em; }
+
+/* 對照表 */
+table.par { width: 100%; border-collapse: collapse; table-layout: fixed; }
+table.par thead { display: table-header-group; }
+table.par th { font-size: 8.5pt; text-align: left; border-bottom: .8pt solid #000; padding: 0 0 1mm; font-family: "Noto Sans CJK TC"; }
+table.par th:first-child, table.par td:first-child { padding-right: 2.5mm; border-right: .4pt solid #888; }
+table.par th:last-child, table.par td:last-child { padding-left: 2.5mm; }
+table.par td { vertical-align: top; padding-top: 0; padding-bottom: 1.2mm; }
+table.par tr { break-inside: auto; }
+table.par tbody tr + tr td { border-top: .3pt dotted #aaa; padding-top: 1mm; }
+
+/* 頁尾註 */
+.fn { float: footnote; footnote-display: block; font-size: 9pt; line-height: 1.4; text-align: left; text-indent: 0; font-weight: normal; }
+::footnote-call { content: counter(footnote); font-size: 7.5pt; font-weight: bold; vertical-align: super; line-height: 0; font-family: "DejaVu Sans"; }
+::footnote-marker { content: counter(footnote) ". "; font-weight: bold; }
+
+section.sutra { margin-top: 3mm; }
+h2 { font-size: 10.5pt; margin: 0; border-bottom: .5pt solid #000; padding-bottom: 0; }
+p.sub { font-size: 7.5pt; color: #333; margin: .1em 0 .4em; text-indent: 0; }
+section.rest { font-size: 9pt; text-align: left; margin-top: 2mm; }
+section.rest h3 { font-size: 8.5pt; margin: 0; }
+section.pali { margin-top: 3mm; font-size: 9.5pt; line-height: 1.45; text-align: left; column-count: 2; column-gap: 6mm; }
+section.pali h2, section.pali p.sub { column-span: all; }
+section.pali p { margin-bottom: .35em; }
+@media screen { body { max-width: 200mm; margin: 0 auto; padding: 6mm; } }
+
+/* 每列後的註釋區 */
+sup.n { font-size: 7.5pt; font-weight: bold; vertical-align: super; line-height: 0; font-family: "DejaVu Sans"; }
+table.par tr.nt td { border: 0; border-top: .4pt solid #888; padding: 1mm 0 2mm; }
+table.par tr.nt ul { list-style: none; margin: 0; padding: 0; column-count: 2; column-gap: 5mm; font-size: 9pt; line-height: 1.4; text-align: left; }
+table.par tr.nt li { margin: 0 0 .25em; break-inside: avoid; padding-left: 1.7em; text-indent: -1.7em; }
+table.par tbody tr.t + tr.nt td, table.par tbody tr.nt + tr.t td { border-top: .4pt solid #888; }
+
+/* 列號欄 */
+table.par col.cn { width: 6mm; }
+table.par td.rn { font: bold 8pt "DejaVu Sans"; color: #444; text-align: right; padding: .6mm 1.5mm 0 0 !important; border-right: 0 !important; }
+table.par th:first-child { border-right: 0 !important; padding: 0 !important; }
+table.par td:nth-child(2), table.par th:nth-child(2) { padding-right: 2.5mm; border-right: .4pt solid #888; padding-left: 0; }
+table.par tr.nt td:nth-child(2) { border-right: 0; padding-right: 0; }
+table.par tr.nt td:first-child { border-right: 0; padding: 0; border-top: 0; }
+table.par tr.nt td:last-child { padding-left: 0; }
+/* 註釋區：淺灰底 + 無襯線字 + 標籤，與經文明顯區隔 */
+table.par tr.nt td:last-child { background: #e8e8e8; padding: 1mm 2mm 1.2mm !important; border-top: .8pt solid #000; border-bottom: .3pt solid #888; }
+table.par tr.nt ul { font-family: "Noto Sans CJK TC","DejaVu Sans",sans-serif; font-size: 8.8pt; line-height: 1.38; color: #111; }
+table.par tr.nt .nl { font: bold 7.5pt "Noto Sans CJK TC"; letter-spacing: .15em; color: #fff; background: #444; display: inline-block; padding: 0 1.5mm; margin-bottom: .8mm; }
+table.par tr.nt li b { font-family: "DejaVu Sans"; }
+table.par tbody tr.nt + tr.t td { border-top: 0; padding-top: 1.5mm; }
+</style></head><body><header class="cover"><h1>中阿含108經　<small>依序排版</small></h1><p>北傳:中阿含108經 ／ 南傳:無　｜　關涉主題：生活/選擇依住處</p><p class="src">經文、標點、註釋、比對：莊春江讀經站，CC BY-NC-SA 4.0（姓名標示－非商業性－相同方式分享）；本版僅變更版面排列（改作），亦以相同授權釋出。https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant</p><p class="src">來源：莊春江讀經站 https://agama.buddhason.org/MA/MA108.htm　‧　版式重排僅供個人閱讀列印</p></header>
+<section class="sutra agama">
+<h2>中阿含108經/林經(下)</h2><p class="sub">(林品)(莊春江標點)</p>
+<p class="h">我聞如是<span class="fn" data-g="n1">「如是我聞(SA/DA)；我聞如是(MA)；聞如是(AA)」，南傳作「被我這麼聽聞」(Evaṃ me sutaṃ)，菩提比丘長老英譯為「這樣我聽到」(Thus have I heard)。按：「如是我聞」，依今日的習慣，「我」成為主詞，「聞」為動詞，但原文「我」為工具格，「聞」為過去分詞，兩者的表達模式都是古文沒有的。又，「如是我聞……歡喜奉行。」的經文格式，依印順法師的考定，應該是在《增一阿含》或《增支部》成立的時代才形成的(《原始佛教聖典之集成》p.9)，南傳《相應部》多數經只簡略地指出發生地點，應該是比較早期的風貌。</span>：</p>
+<p class="h">一時<span class="fn" data-g="n2">「一時」，南傳作「有一次」(ekaṃ samayaṃ，逐字譯為「一-時」)，菩提比丘長老英譯為「有一次」(On one occasion)。</span>，佛<span class="fn" data-g="n3">「佛；佛陀；覺者」(buddho)，菩提比丘長老英譯為「開化者」(the Enlightened One)。</span>遊舍衛國，在勝林給孤獨園。</p>
+<p class="h">爾時，世尊<span class="fn" data-g="n12">「世尊；眾祐」，南傳作「世尊」(bhagavā，音譯為「婆伽婆；婆伽梵；薄伽梵」，義譯為「有幸者」，古譯為「尊祐」)，菩提比丘長老英譯為「幸福者」(the Blessed One)。請參看拙文《學佛的基本認識》〈世尊譯詞的探討〉。</span>告諸比丘<span class="fn" data-g="n31">「比丘」(bhikkhu，義譯為「乞食者」)，女性音譯為「比丘尼」(bhikkhunī)，菩提比丘長老英譯照錄不譯。按：「比丘」與「乞食者」(bhikkhaka)在通俗話語中是同義詞，但佛教中的「比丘」有其特定條件與意義，形成「比丘」是「乞食者」，但「乞食者」不一定都是「比丘」。另外，「比丘」的台語發音，與巴利原音幾乎等同，玄奘法師則音譯為「苾芻」。</span>：</p>
+<p class="h">「比丘者，依一林住：『我依此林住，或所為出家學道，欲得沙門義<span class="fn" data-g="n327">「沙門義」(sāmaññatthaṃ，另譯為「沙門性義；沙門性的利益；沙門性的目標」)，菩提比丘長老英譯為「禁欲主義者的目標」(the goal of asceticism, SN/AN)，智髻比丘長老英譯為「禁欲修道身分者的目標」(the goal of recluseship, MN)。按：義(attha)，有「利益；目標」的意思，也有「道理，意義」的意思。《顯揚真義》以「聖果(ariyaphalaṃ, SN.12.13)、涅槃(nibbānaṃ, SN.45.36)」解說「沙門義」，就是經文說的貪、瞋、癡的滅盡(SN.45.36)。</span>，此義於我得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得，彼比丘依此林住。依此林住已，所為出家學道，欲得沙門義，此義於我不得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得，彼比丘應作是觀：『我出家學道，不為衣被故，不為飲食、床榻、湯藥故，亦不為諸生活具故，然，我依此林住，所為出家學道，欲得沙門義，此義於我不得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得。』彼比丘如是觀已，可捨此林去。</p>
+<p class="h">比丘者，依一林住：『我依此林住，或所為出家學道，欲得沙門義，此義於我得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得。』彼比丘依此林住。依此林住已，所為出家學道，欲得沙門義，此義於我得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索甚難可得，彼比丘應作是觀：『我出家學道，不為衣被故，不為飲食、床榻、湯藥故，亦不為諸生活具故，然，我依此林住，所為出家學道，欲得沙門義，此義於我得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索甚難可得。』彼比丘如是觀已，可住此林。</p>
+<p class="h">比丘者，依一林住：『我依此林住，或所為出家學道，欲得沙門義，此義於我得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得。』彼比丘依此林住。依此林住已，所為出家學道，欲得沙門義，此義於我不得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索甚難可得，彼比丘應作是觀：『我依此林住，所為出家學道，欲得沙門義，此義於我不得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索甚難可得。』彼比丘如是觀已，即捨此林，夜半而去，莫與彼別。</p>
+<p class="h">比丘者，依一林住：『我依此林住，或所為出家學道，欲得沙門義，此義於我得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得。』彼比丘依此林住。依此林住已，所為出家學道，欲得沙門義，此義於我得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得，彼比丘應作是觀：『我依此林住，所為出家學道，欲得沙門義，此義於我得，學道者所須衣被、飲食、床榻、湯藥、諸生活具，彼一切求索易不難得。』彼比丘作是觀已，依此林住，乃可終身至其命盡。</p>
+<p class="h">如依林住，塚間、村邑、依於人住亦復如是。」</p>
+<p class="h">佛說如是，彼諸比丘聞佛所說，歡喜奉行。</p>
+</section></body></html>

@@ -112,3 +112,17 @@ def render(ma, mn, rows, ea, pali_lines, meta, cell_paras, dedupe, breaks=()):
         L.append(r"\end{multicols}")
     L.append(r"\end{document}")
     return "\n".join(L)
+
+
+def render_single(sutras, meta):
+    """沒有南傳對應（如舊版頁面 MA108）：單欄依序排列，頁尾註與對讀版相同樣式。"""
+    L = [PREAMBLE.replace("%(footer)s", esc(meta["footer"]))]
+    L.append(r"{\sffamily\bfseries\Large %s}\hfill{\sffamily\footnotesize %s}\par" % (esc(meta["title"]), esc(meta["sub"])))
+    L.append(r"{\sffamily\scriptsize %s}\par" % esc(meta["head"]))
+    L.append(r"{\sffamily\fontsize{6.5}{8}\selectfont\color[gray]{.25} %s}\par\vspace{1mm}\hrule\vspace{1mm}" % esc(meta["license"]))
+    for s in sutras:
+        L.append(r"\vspace{2mm}{\sffamily\bfseries\small %s}\ {\sffamily\scriptsize %s}\par" % (esc(s["title"]), esc(s["sub"])))
+        for ind, p in s["paras"]:
+            L.append(para(p) + r"\par")
+    L.append(r"\end{document}")
+    return "\n".join(L)

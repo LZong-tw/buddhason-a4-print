@@ -34,6 +34,14 @@ def looks_like_challenge(txt):
     return any(m.lower() in head for m in CHALLENGE_MARKS)
 
 
+def _has_expected(txt, expect):
+    """expect 為 None（不檢查）、字串，或多個候選字串（任一出現即可，用於新舊兩種頁面版面）"""
+    if not expect:
+        return True
+    cands = (expect,) if isinstance(expect, str) else tuple(expect)
+    return any(c in txt for c in cands)
+
+
 class Fetcher:
     def __init__(self, cache: Path):
         self.cache = cache
@@ -58,7 +66,7 @@ class Fetcher:
         if p.exists():
             txt = p.read_text(encoding="utf-8-sig", errors="replace")
             # 快取（含使用者自行用瀏覽器存入的檔案）也要驗證；不對就說明，但不刪除使用者的檔案
-            if looks_like_challenge(txt) or (expect and expect not in txt):
+            if looks_like_challenge(txt) or not _has_expected(txt, expect):
                 sys.exit(f"cache/{name} 的內容不像預期的頁面（可能是驗證頁、只存了文字、或存得不完整）。\n"
                          "請用瀏覽器「另存新檔」，類型選「網頁，僅 HTML」(HTML only)，覆蓋同名檔後再試。")
             return txt
@@ -80,7 +88,7 @@ class Fetcher:
             sys.exit(f"站方回應了機器人驗證頁而非內容：{url}\n"
                      "本工具不繞過驗證，也不會重試。可能是請求過於頻繁或站方暫時啟用驗證；請等一段時間後再試，"
                      "或自行用瀏覽器開啟該頁、另存成 cache/ 底下的同名 .htm（人工通過驗證取得，工具會直接使用）。")
-        if expect and expect not in txt:
+        if not _has_expected(txt, expect):
             p.unlink(missing_ok=True)
             sys.exit(f"回應內容不像預期（缺少 {expect!r}），已丟棄、不快取：{url}\n"
                      "可能是未識別的驗證頁、錯誤頁，或站方改版。")
