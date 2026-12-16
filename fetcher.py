@@ -56,7 +56,12 @@ class Fetcher:
     def _get(self, url, name, wait=None, expect=None):
         p = self.cache / name
         if p.exists():
-            return p.read_text(encoding="utf-8-sig", errors="replace")
+            txt = p.read_text(encoding="utf-8-sig", errors="replace")
+            # 快取（含使用者自行用瀏覽器存入的檔案）也要驗證；不對就說明，但不刪除使用者的檔案
+            if looks_like_challenge(txt) or (expect and expect not in txt):
+                sys.exit(f"cache/{name} 的內容不像預期的頁面（可能是驗證頁、只存了文字、或存得不完整）。\n"
+                         "請用瀏覽器「另存新檔」，類型選「網頁，僅 HTML」(HTML only)，覆蓋同名檔後再試。")
+            return txt
         wait = self.delay if wait is None else wait
         st = self.cache / ".last_request"
         last = float(st.read_text()) if st.exists() else 0.0
