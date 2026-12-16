@@ -22,14 +22,25 @@
 \renewcommand{\headrulewidth}{0pt}
 \cfoot{\sffamily\scriptsize 雜阿含1經\ \ --\ \ \thepage\,/\,\pageref{LastPage}}
 % 頁尾註：無襯線、9pt、灰色細線，與經文區隔
-\renewcommand{\footnotesize}{\fontsize{9}{12.5}\selectfont}
+% 註文行距 13pt（原為 12.5pt×\linespread 1.25 ≈ 15.6pt）：字級不變，註釋區較緊湊
+\renewcommand{\footnotesize}{\linespread{1}\fontsize{9}{13}\selectfont}
+% 註釋區可用到整欄高（LaTeX 預設上限 8in）。超過上限的註會被延到後頁，
+% paracol 再把延後的註放進另一欄／前一頁——實測 MA102～105 共 38 條註文不在註號那頁。
+\dimen\footins=\textheight
 \renewcommand{\footnoterule}{\vspace*{1mm}\hrule width\columnwidth height .6pt\vspace*{1mm}}
-\makeatletter
-\renewcommand\@makefntext[1]{\sffamily\footnotesize\noindent\@makefnmark\,#1}
-\makeatother
 \footnotelayout{c}
+% 版面自檢：列起點與註號／註文所在頁寫入 .aux（build.py 讀取，用來對齊分頁並檢查註釋是否同頁）
+\newcommand{\RM}[3]{}\newcommand{\FM}[2]{}\newcommand{\FT}[2]{}
+\newcount\fnk
+\makeatletter
+\newcommand{\rowmark}[2]{\write\@auxout{\string\RM{#1}{#2}{\thepage}}}
+\renewcommand\@makefnmark{\hbox{\global\advance\fnk\@ne
+  \edef\x{\write\@auxout{\string\FM{\the\fnk}{\noexpand\thepage}}}\x\@textsuperscript{\normalfont\@thefnmark}}}
+\renewcommand\@makefntext[1]{\sffamily\footnotesize\noindent
+  \edef\x{\write\@auxout{\string\FT{\the\fnk}{\noexpand\thepage}}}\x\hbox{\@textsuperscript{\normalfont\@thefnmark}}\,#1}
+\makeatother
 \newcommand{\rown}[1]{{\sffamily\bfseries\footnotesize [#1]\,}}
-\newcommand{\xref}[1]{{\sffamily\scriptsize\color[gray]{.3}#1}\par}
+\newcommand{\xref}[1]{{\sffamily\scriptsize\color[gray]{.3}#1}\par\nopagebreak}
 \begin{document}
 \sloppy
 
@@ -38,7 +49,7 @@
 {\sffamily\fontsize{6.5}{8}\selectfont\color[gray]{.25} 經文、標點、註釋、比對：莊春江讀經站，CC BY-NC-SA 4.0（姓名標示－非商業性－相同方式分享）；本版僅變更版面排列（改作），亦以相同授權釋出。https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant}\par\vspace{1mm}\hrule\vspace{1mm}
 \begin{paracol}{2}
 {\sffamily\bfseries\small 北傳　雜阿含1經[正聞本1-4經/佛光本1經]}\switchcolumn{\sffamily\bfseries\small 南傳　相應部22相應12經/無常經 等 4 經}\switchcolumn*
-\noindent\rown{1}
+\noindent\rowmark{1}{L}\rown{1}
 如是我聞\footnote{「如是我聞(SA/DA)；我聞如是(MA)；聞如是(AA)」，南傳作「被我這麼聽聞」(Evaṃ me sutaṃ)，菩提比丘長老英譯為「這樣我聽到」(Thus have I heard)。按：「如是我聞」，依今日的習慣，「我」成為主詞，「聞」為動詞，但原文「我」為工具格，「聞」為過去分詞，兩者的表達模式都是古文沒有的。又，「如是我聞……歡喜奉行。」的經文格式，依印順法師的考定，應該是在《增一阿含》或《增支部》成立的時代才形成的(《原始佛教聖典之集成》p.9)，南傳《相應部》多數經只簡略地指出發生地點，應該是比較早期的風貌。}：\par
 一時\footnote{「一時」，南傳作「有一次」(ekaṃ samayaṃ，逐字譯為「一-時」)，菩提比丘長老英譯為「有一次」(On one occasion)。}，佛\footnote{「佛；佛陀；覺者」(buddho)，菩提比丘長老英譯為「開化者」(the Enlightened One)。}住舍衛國祇樹給孤獨園。\par
 爾時，世尊\footnote{「世尊；眾祐」，南傳作「世尊」(bhagavā，音譯為「婆伽婆；婆伽梵；薄伽梵」，義譯為「有幸者」，古譯為「尊祐」)，菩提比丘長老英譯為「幸福者」(the Blessed One)。請參看拙文《學佛的基本認識》〈世尊譯詞的探討〉。}告諸比丘\footnote{「比丘」(bhikkhu，義譯為「乞食者」)，女性音譯為「比丘尼」(bhikkhunī)，菩提比丘長老英譯照錄不譯。按：「比丘」與「乞食者」(bhikkhaka)在通俗話語中是同義詞，但佛教中的「比丘」有其特定條件與意義，形成「比丘」是「乞食者」，但「乞食者」不一定都是「比丘」。另外，「比丘」的台語發音，與巴利原音幾乎等同，玄奘法師則音譯為「苾芻」。}：\par
@@ -48,7 +59,7 @@
 如觀無常\footnote{「如觀無常，苦、空、非我亦復如是。」應該分別是以「無常、苦、空、非我」為「觀」的內容之四部經(SN.22.12-14四經相類)，「正聞本」經號依此計算，符合SA.7「歡喜奉行」後的攝誦內容，應是原典的樣貌。}，苦、空、非我\footnote{(1)「無我；非我(SA)；非神(MA)」，南傳作「無我」(anattā，另譯為「非我」)，這是「真我」(attā)加上否定前置詞(an)，表示「實在、永恆、不變」的「真我」之否定，菩提比丘長老英譯為「無自我」(nonself)。「我」，中阿含經常譯為「神」。\par (2)「一切法無我(SA)」，南傳作「一切法是無我」(sabbe dhammā anattā’ti)，菩提比丘長老英譯為「所有現象是無自我」(all phenomena are nonself, SN)。}亦復如是。\par
 時，諸比丘聞佛所說，歡喜奉行。\par
 \switchcolumn
-\textbf{相應部22相應12經/無常經}\par
+\leavevmode\rowmark{1}{R}\textbf{相應部22相應12經/無常經}\par
 被我這麼聽聞：\par
 在舍衛城，在那裡……（中略）。\par
 「比丘們！色是無常的，受是無常的，想是無常的，諸行是無常的，識是無常的。\par

@@ -373,17 +373,41 @@ if "--tex" in sys.argv:
     import texout
     cp = lambda st, rng: [p for _, p in st["paras"][rng[0]:rng[1] + 1]] if rng else []
     pl = [BeautifulSoup(l, "lxml").get_text().replace("\u3000", " ").strip() for l in split_lines(pali)[1:]] if pali else []
-    tex = texout.render(ma, mn, ALIGN_ROWS, ea, [t for t in pl if t],
-                        dict(title=page_title, sub=("自動近似對齊" if AUTO else "南北傳逐段對讀"), footer=page_title, license=LICENSE_LINE,
-                             head=" ／ ".join(heads) + HEAD_SUBJ),
-                        cp, dedupe)
-    (OUT / f"{SID}_A4_tex.tex").write_text(tex, encoding="utf-8")
-    for _ in range(2):
-        r = subprocess.run(["xelatex", "-interaction=nonstopmode", "-halt-on-error", f"{SID}_A4_tex.tex"],
-                           cwd=OUT, capture_output=True, text=True)
+    meta = dict(title=page_title, sub=("自動近似對齊" if AUTO else "南北傳逐段對讀"), footer=page_title, license=LICENSE_LINE,
+                head=" ／ ".join(heads) + HEAD_SUBJ)
+    # 分頁對齊：編譯後從 .aux 讀每列左右欄起點頁碼；不同頁的列，下次編譯在該列前讓兩欄一起換頁，
+    # 直到沒有錯位（只增不減，最多 5 輪；結果只取決於輸入，可重現）。
+    breaks = set()
+    (OUT / f"{SID}_A4_tex.aux").unlink(missing_ok=True)  # 舊版 .aux 的格式可能不同
+    for _ in range(5):
+        (OUT / f"{SID}_A4_tex.tex").write_text(
+            texout.render(ma, mn, ALIGN_ROWS, ea, [t for t in pl if t], meta, cp, dedupe, breaks), encoding="utf-8")
+        for _ in range(2):
+            r = subprocess.run(["xelatex", "-interaction=nonstopmode", "-halt-on-error", f"{SID}_A4_tex.tex"],
+                               cwd=OUT, capture_output=True, text=True)
+        if r.returncode:
+            break
+        aux = (OUT / f"{SID}_A4_tex.aux").read_text(encoding="utf-8", errors="replace")
+        start = {}
+        for i, side, pg in re.findall(r"\\RM\{(\d+)\}\{([LR])\}\{(\d+)\}", aux):
+            start.setdefault(int(i), {})[side] = int(pg)
+        bad = {i for i, v in start.items() if len(v) == 2 and v["L"] != v["R"]}
+        if not bad:
+            break
+        breaks |= bad
     print("wrote", OUT / f"{SID}_A4_tex.pdf" if r.returncode == 0 else "xelatex 失敗，見 output/*.log")
     if r.returncode:
         print(r.stdout[-1500:])
+    else:
+        if breaks:
+            print("分頁對齊：在第", ", ".join(map(str, sorted(breaks))), "列前換頁")
+        if bad:
+            print("警告[分頁]：第", ", ".join(map(str, sorted(bad))), "列左右欄起點仍不同頁")
+        fm = dict(re.findall(r"\\FM\{(\d+)\}\{(\d+)\}", aux))
+        ft = dict(re.findall(r"\\FT\{(\d+)\}\{(\d+)\}", aux))
+        off = [k for k in fm if ft.get(k) != fm[k]]
+        if off:
+            print(f"警告[註釋]：{len(off)} 條註文不在註號那一頁（或遺失）")
 
 if "--pdf" in sys.argv:
     from weasyprint import HTML
