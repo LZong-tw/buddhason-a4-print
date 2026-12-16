@@ -173,7 +173,8 @@ def _rng(v):
 
 
 def check_align(rows, ma, mn):
-    """對照表自動檢查（只警告，不中止）：漏段、重複未標重出、順序倒退、寫死的列號、範圍不合法。"""
+    """對照表自動檢查（只警告，不中止）：漏段、重複、順序倒退、寫死的列號、範圍不合法。
+    刻意為對讀而移動的南傳／北傳段，在該列設 mn_moved／ma_moved 並於備註說明原序位置，檢查就不會把它當順序倒退。"""
     warns = []
     for side, st in (("ma", ma), ("mn", mn)):
         n, seen = len(st["paras"]), {}
@@ -185,23 +186,19 @@ def check_align(rows, ma, mn):
             if g[0] > g[1] or g[0] < 0 or g[1] >= n:
                 warns.append(f"第 {i} 列 {side.upper()} 範圍 {g} 不合法（該經共 {n} 段，索引 0–{n - 1}）")
                 continue
-            rep = bool(r.get(side + "_repeat"))
             for k in range(g[0], g[1] + 1):
-                seen.setdefault(k, []).append((i, rep))
-            if not rep:
+                seen.setdefault(k, []).append(i)
+            if not r.get(side + "_moved"):
                 if g[0] <= prev_end:
                     warns.append(f"第 {i} 列的 {side.upper()} 段 {g[0]}–{g[1]} 在順序上不在前面已出現的段之後；"
-                                 f"若為刻意，請把該段拆出並改用 {side}_repeat（重出）")
+                                 f"若是為對讀而刻意移動，請設 {side}_moved 並在備註說明該段在原經的位置")
                 prev_end = max(prev_end, g[1])
         miss = [k for k in range(n) if k not in seen]
         if miss:
             warns.append(f"{side.upper()} 段 {miss} 沒有被任何一列涵蓋（經文會漏印）")
         for k, v in seen.items():
-            firsts = [i for i, rep in v if not rep]
-            if len(firsts) > 1:
-                warns.append(f"{side.upper()} 段 {k} 在第 {firsts} 列重複出現，卻沒有標為重出（{side}_repeat）")
-            if len(firsts) == 0:
-                warns.append(f"{side.upper()} 段 {k} 只以重出的形式出現，找不到原列")
+            if len(v) > 1:
+                warns.append(f"{side.upper()} 段 {k} 在第 {v} 列重複出現（本工具不重複印同一段）")
     for i, r in enumerate(rows, 1):
         for key in ("ma_note", "mn_note"):
             if re.search(r"第\s*\d+\s*列", r.get(key, "") or ""):
@@ -213,8 +210,7 @@ def check_align(rows, ma, mn):
 
 def finalize_align(rows, ma, mn):
     """1) 列標籤：備註中的 {row:標籤} 換成實際列號（拆併列後不會過期）。
-    2) 重出：*_repeat 的列，自動加〔編者〕重出說明並指出原列號。
-    3) 備註來源：*_note_by = text(經文原有) 的備註必須真的出現在該列經文中，否則降級為編者並警告。"""
+    2) 備註來源：*_note_by = text(經文原有) 的備註必須真的出現在該列經文中，否則降級為編者並警告。"""
     labels = {r["label"]: i for i, r in enumerate(rows, 1) if r.get("label")}
 
     def sub(note):
@@ -224,34 +220,21 @@ def finalize_align(rows, ma, mn):
             return f"第 {labels[m.group(1)]} 列"
         return re.sub(r"\{row:([^}]+)\}", rep, note or "")
 
-    def origin(side, g):
-        for j, r in enumerate(rows, 1):
-            h = _rng(r.get(side))
-            if h and not r.get(side + "_repeat") and h[0] <= g[0] <= h[1]:
-                return j
-        return None
-
-    def mk(note, by, st, g, repeat, side):
-        parts = []
-        if repeat and g:
-            k = origin(side, g)
-            parts.append(f"〔編者〕重出：此段原在第 {k} 列，為便對讀於此再列一次；經文並未重複")
-        if note:
-            if by == "text" and not repeat:
-                txt = "".join(plain_text(p) for _, p in st["paras"][g[0]:g[1] + 1]) if g else ""
-                if note in txt:
-                    parts.append(f"〔經文原有〕{note}")
-                    return "　".join(parts)
-                print(f"警告：{SID} 備註「{note}」標為經文原有，但在該列經文中找不到；改標為編者判斷", file=sys.stderr)
-            parts.append(f"〔編者〕{note}")
-        return "　".join(parts)
+    def mk(note, by, st, g):
+        if not note:
+            return ""
+        if by == "text":
+            txt = "".join(plain_text(p) for _, p in st["paras"][g[0]:g[1] + 1]) if g else ""
+            if note in txt:
+                return f"〔經文原有〕{note}"
+            print(f"警告：{SID} 備註「{note}」標為經文原有，但在該列經文中找不到；改標為編者判斷", file=sys.stderr)
+        return f"〔編者〕{note}"
 
     out = []
     for r in rows:
         lr, rr = _rng(r.get("ma")), _rng(r.get("mn"))
-        out.append((lr, rr,
-                    mk(sub(r.get("ma_note")), r.get("ma_note_by", "editor"), ma, lr, r.get("ma_repeat"), "ma"),
-                    mk(sub(r.get("mn_note")), r.get("mn_note_by", "editor"), mn, rr, r.get("mn_repeat"), "mn")))
+        out.append((lr, rr, mk(sub(r.get("ma_note")), r.get("ma_note_by", "editor"), ma, lr),
+                    mk(sub(r.get("mn_note")), r.get("mn_note_by", "editor"), mn, rr)))
     return out
 
 
